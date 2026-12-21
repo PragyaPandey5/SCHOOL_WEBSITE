@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <rect width="1200" height="900" fill="#f7f1e5"/>
+  <path d="m0 560 300-270 230 195 280-310 390 315v410H0Z" fill="#d4c2a3"/>
+  <rect x="300" y="430" width="600" height="310" rx="18" fill="#fffaf0" stroke="#765c48" stroke-width="12"/>
+  <path d="M270 450 600 220l330 230Z" fill="#6b1f2a"/>
+  <text x="600" y="820" text-anchor="middle" fill="#493a30" font-family="Arial,sans-serif" font-size="38">School story photo placeholder</text>
+</svg>

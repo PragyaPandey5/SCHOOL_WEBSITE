@@ -1,15 +1,113 @@
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-import { getLocalAdminSession, supabase } from "@/integrations/supabase/client";
+import { createFileRoute, Link, Outlet, redirect, useNavigate } from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
   beforeLoad: async () => {
-    const localSession = getLocalAdminSession();
-    if (localSession?.email) {
-      return { user: { email: localSession.email } };
+    let userId: string | null = null;
+    try {
+      const { data: session, error: sessionError } = await supabase.auth.getSession();
+      if (!sessionError && session.session) {
+        const { data, error } = await supabase.auth.getUser();
+        if (!error) userId = data.user?.id ?? null;
+      }
+    } catch (error) {
+      if (import.meta.env.DEV)
+        console.warn("[Admin auth] Unable to read the current session.", error);
     }
 
-    throw redirect({ to: "/auth" });
+    if (!userId) throw redirect({ to: "/auth" });
+
+    try {
+      const { data: role, error } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", userId)
+        .eq("role", "admin")
+        .maybeSingle();
+      if (error) {
+        if (import.meta.env.DEV)
+          console.warn("[Admin auth] Unable to verify the admin role.", error);
+        return { isAdmin: false };
+      }
+      return { isAdmin: role !== null };
+    } catch (error) {
+      if (import.meta.env.DEV) console.warn("[Admin auth] Unable to verify the admin role.", error);
+      return { isAdmin: false };
+    }
   },
-  component: () => <Outlet />,
+  component: OwnerDashboardLayout,
 });
+
+const navigation = [{ to: "/admin", label: "Dashboard overview" }] as const;
+
+function OwnerDashboardLayout() {
+  const navigate = useNavigate();
+  const { isAdmin } = Route.useRouteContext();
+
+  const signOut = async () => {
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      console.error("[Owner dashboard] Sign out failed.", error);
+      return;
+    }
+    await navigate({ to: "/auth" });
+  };
+
+  if (!isAdmin) {
+    return (
+      <main className="grid min-h-screen place-items-center bg-background px-4">
+        <section className="max-w-md rounded-xl border border-border bg-surface p-8 text-center">
+          <h1 className="font-serif text-2xl font-semibold">Not authorised</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            This account does not have permission to access the admin area.
+          </p>
+          <button
+            type="button"
+            onClick={() => void signOut()}
+            className="mt-6 rounded-md bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+          >
+            Sign out
+          </button>
+        </section>
+      </main>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[#f7f1e5] lg:flex">
+      <aside className="bg-[#59151f] text-[#fff8e9] lg:sticky lg:top-0 lg:h-screen lg:w-72 lg:shrink-0">
+        <div className="border-b border-white/15 px-5 py-5">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-200">
+            Holy Faith School
+          </p>
+          <h1 className="mt-2 font-serif text-2xl font-semibold">Admin dashboard</h1>
+          <p className="mt-1 text-xs text-white/65">Website management</p>
+        </div>
+        <nav aria-label="Owner dashboard" className="grid gap-1 p-3 sm:grid-cols-2 lg:grid-cols-1">
+          {navigation.map((item) => (
+            <Link
+              key={item.label}
+              to={item.to}
+              hash={"hash" in item ? item.hash : undefined}
+              className="rounded-lg px-3 py-2.5 text-sm text-white/85 transition hover:bg-white/10 hover:text-white"
+              activeProps={{ className: "bg-white/15 font-semibold text-white" }}
+            >
+              {item.label}
+            </Link>
+          ))}
+          <button
+            type="button"
+            onClick={() => void signOut()}
+            className="rounded-lg px-3 py-2.5 text-left text-sm text-white/85 transition hover:bg-white/10 hover:text-white sm:col-span-2 lg:col-span-1"
+          >
+            Log out
+          </button>
+        </nav>
+      </aside>
+      <div className="min-w-0 flex-1">
+        <Outlet />
+      </div>
+    </div>
+  );
+}

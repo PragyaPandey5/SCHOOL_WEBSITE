@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="700" viewBox="0 0 1600 700">
+  <rect width="1600" height="700" fill="#f7f1e5"/>
+  <path d="m0 410 310-260 270 210 310-310 710 420v230H0Z" fill="#d4c2a3"/>
+  <rect x="500" y="285" width="600" height="270" rx="14" fill="#fffaf0" stroke="#765c48" stroke-width="12"/>
+  <path d="M465 305 800 90l335 215Z" fill="#6b1f2a"/>
+  <text x="800" y="640" text-anchor="middle" fill="#493a30" font-family="Arial,sans-serif" font-size="36">School campus photo placeholder</text>
+</svg>

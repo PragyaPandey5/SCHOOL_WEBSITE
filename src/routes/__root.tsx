@@ -11,6 +11,11 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { createSeoHead } from "@/lib/seo";
+
+const defaultTitle = "Holy Faith School Champawat | Nursery–Class VIII";
+const defaultDescription =
+  "Holy Faith School in Madli, Champawat offers Nursery to Class VIII education in Uttarakhand. Learn about our school, admissions, academics and campus.";
 
 function NotFoundComponent() {
   return (
@@ -35,7 +40,9 @@ function NotFoundComponent() {
 }
 
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
-  console.error(error);
+  if (import.meta.env.DEV) {
+    console.error("[Development route error]", error);
+  }
   const router = useRouter();
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
@@ -50,6 +57,11 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
         <p className="mt-2 text-sm text-muted-foreground">
           Something went wrong on our end. You can try refreshing or head back home.
         </p>
+        {import.meta.env.DEV && (
+          <pre className="mt-4 max-h-48 overflow-auto rounded-md bg-muted p-3 text-left text-xs text-foreground">
+            {error.stack || error.message}
+          </pre>
+        )}
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
@@ -73,28 +85,30 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Holy Faith School, Champawat — Nursery to Class VIII" },
-      { name: "description", content: "Holy Faith School, Madli, Champawat, Uttarakhand. Admissions open 2026–27 for Nursery to Class VIII. Qualified faculty, safe campus, holistic learning." },
-      { name: "author", content: "Holy Faith School" },
-      { property: "og:title", content: "Holy Faith School, Champawat" },
-      { property: "og:description", content: "Admissions open 2026–27 — Nursery to Class VIII in Champawat, Uttarakhand." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [
-      { rel: "stylesheet", href: appCss },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap",
-      },
-    ],
-  }),
+  head: () => {
+    const seo = createSeoHead(defaultTitle, defaultDescription, "/");
+    return {
+      meta: [
+        { charSet: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        ...seo.meta,
+        { name: "author", content: "Holy Faith School" },
+      ],
+      links: [
+        ...seo.links,
+        { rel: "stylesheet", href: appCss },
+        { rel: "icon", type: "image/svg+xml", href: "/images/favicon.svg" },
+        { rel: "apple-touch-icon", href: "/images/apple-touch-icon.svg" },
+        { rel: "image_src", href: "/images/og-image-placeholder.svg" },
+        { rel: "preconnect", href: "https://fonts.googleapis.com" },
+        { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+        {
+          rel: "stylesheet",
+          href: "https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap",
+        },
+      ],
+    };
+  },
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -103,16 +117,41 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en-IN">
       <head>
         <HeadContent />
       </head>
       <body>
+        <a className="skip-to-content" href="#main-content">
+          Skip to main content
+        </a>
+        <GoogleAnalytics />
         {children}
         <Scripts />
       </body>
     </html>
   );
+}
+
+function GoogleAnalytics() {
+  useEffect(() => {
+    const measurementId = import.meta.env.VITE_GA_ID;
+    if (!measurementId) return;
+
+    const loader = document.createElement("script");
+    loader.async = true;
+    loader.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
+    const initializer = document.createElement("script");
+    initializer.textContent = `window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', ${JSON.stringify(measurementId)});`;
+    document.head.append(loader, initializer);
+
+    return () => {
+      loader.remove();
+      initializer.remove();
+    };
+  }, []);
+
+  return null;
 }
 
 function RootComponent() {

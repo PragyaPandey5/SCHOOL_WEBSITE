@@ -1,6 +1,5 @@
-
 -- Contact messages
-CREATE TABLE public.contact_messages (
+CREATE TABLE IF NOT EXISTS public.contact_messages (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   name text NOT NULL,
   email text NOT NULL,
@@ -15,6 +14,7 @@ GRANT ALL ON public.contact_messages TO service_role;
 
 ALTER TABLE public.contact_messages ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Anyone can submit a contact message" ON public.contact_messages;
 CREATE POLICY "Anyone can submit a contact message"
 ON public.contact_messages FOR INSERT
 TO anon, authenticated
@@ -25,6 +25,7 @@ WITH CHECK (
   AND (message IS NULL OR length(message) <= 1000)
 );
 
+DROP POLICY IF EXISTS "Authenticated admins can view contact messages" ON public.contact_messages;
 CREATE POLICY "Authenticated admins can view contact messages"
 ON public.contact_messages FOR SELECT
 TO authenticated

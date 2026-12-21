@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <rect width="1200" height="900" fill="#f7f1e5"/>
+  <circle cx="315" cy="365" r="115" fill="#d9b786"/>
+  <circle cx="600" cy="330" r="125" fill="#9db8a5"/>
+  <circle cx="885" cy="365" r="115" fill="#c9957d"/>
+  <path d="M135 710c0-145 80-225 180-225s180 80 180 225m-20 0c0-170 90-265 205-265s205 95 205 265m-15 0c0-145 80-225 180-225s180 80 180 225" fill="#6b1f2a"/>
+  <text x="600" y="825" text-anchor="middle" fill="#493a30" font-family="Arial,sans-serif" font-size="38">Student activities photo placeholder</text>
+</svg>

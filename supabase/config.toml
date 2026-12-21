@@ -1,1 +1,10 @@
 project_id = "uqrnaexzddipmswudlkd"
+
+[auth]
+enable_signup = false
+
+[functions.submit-enquiry]
+verify_jwt = false
+
+[functions.submit-contact]
+verify_jwt = false

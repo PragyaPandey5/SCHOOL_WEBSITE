@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <rect width="1200" height="800" fill="#f7f1e5"/>
+  <circle cx="365" cy="340" r="96" fill="#d9b786"/>
+  <circle cx="600" cy="315" r="108" fill="#9db8a5"/>
+  <circle cx="835" cy="340" r="96" fill="#c9957d"/>
+  <path d="M205 665c0-120 70-190 160-190s160 70 160 190m-5 0c0-145 85-225 240-225s240 80 240 225m-5 0c0-120 70-190 160-190s160 70 160 190" fill="#6b1f2a"/>
+  <text x="600" y="750" text-anchor="middle" fill="#493a30" font-family="Arial,sans-serif" font-size="36">School community photo placeholder</text>
+</svg>

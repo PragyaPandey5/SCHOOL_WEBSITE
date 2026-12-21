@@ -1,32 +1,50 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { useState } from "react";
 import { toast } from "sonner";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { PageHero } from "@/components/PageHero";
-import { supabase } from "@/integrations/supabase/client";
+import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
+import { TurnstileWidget } from "@/components/TurnstileWidget";
+import { useWebsiteContent } from "@/lib/publicSiteContent";
+import { createSeoHead } from "@/lib/seo";
+import { enquirySchema, type EnquiryForm } from "@/lib/form-schemas";
+import { getAcademicSession } from "@/lib/utils";
 
 export const Route = createFileRoute("/admissions")({
-  head: () => ({
-    meta: [
-      { title: "Admissions 2026–27 — Holy Faith School, Champawat" },
-      { name: "description", content: "Admissions open 2026–27 at Holy Faith School, Madli, Champawat. Procedure, required documents and online enquiry form for Nursery to Class VIII." },
-      { property: "og:title", content: "Admissions 2026–27 — Holy Faith School" },
-      { property: "og:description", content: "Apply for Nursery to Class VIII admission for the 2026–27 session." },
-    ],
-  }),
+  head: () =>
+    createSeoHead(
+      "Admissions | Holy Faith School Champawat",
+      "Find admission steps, required documents and the online enquiry form for Nursery to Class VIII at Holy Faith School in Madli, Champawat, Uttarakhand.",
+      "/admissions",
+    ),
   component: AdmissionsPage,
 });
 
 const procedure = [
-  { step: "01", title: "Enquiry", body: "Fill the Admission Enquiry Form online or visit the school office in Madli, Champawat." },
-  { step: "02", title: "Interaction", body: "An interaction or assessment may be conducted for eligible students based on the grade applied for." },
-  { step: "03", title: "Selection", body: "Selected candidates will be informed directly by the school office." },
-  { step: "04", title: "Confirmation", body: "Admission is confirmed after document verification and fee submission at the office." },
+  {
+    step: "01",
+    title: "Enquiry",
+    body: "Fill the Admission Enquiry Form online or visit the school office in Madli, Champawat.",
+  },
+  {
+    step: "02",
+    title: "Interaction",
+    body: "An interaction or assessment may be conducted for eligible students based on the grade applied for.",
+  },
+  {
+    step: "03",
+    title: "Selection",
+    body: "Selected candidates will be informed directly by the school office.",
+  },
+  {
+    step: "04",
+    title: "Confirmation",
+    body: "Admission is confirmed after document verification and fee submission at the office.",
+  },
 ];
 
 const documents = [
@@ -40,43 +58,50 @@ const documents = [
 const faqs = [
   {
     question: "When do admissions open?",
-    answer: "Admissions for the 2026–27 academic session are currently open. Families can submit an enquiry form at any time and our office will guide them through the next steps.",
+    answer:
+      "Please contact the school office to confirm the current admission schedule and class availability.",
   },
   {
     question: "What classes are available?",
-    answer: "Holy Faith School currently offers admission from Nursery to Class VIII. Parents can select the preferred class while filling the enquiry form.",
+    answer:
+      "Holy Faith School currently offers admission from Nursery to Class VIII. Parents can select the preferred class while filling the enquiry form.",
   },
   {
     question: "Do you conduct an interaction or test?",
-    answer: "Depending on the grade and availability, an interaction or short assessment may be arranged for the child before confirmation of admission.",
+    answer:
+      "Depending on the grade and availability, an interaction or short assessment may be arranged for the child before confirmation of admission.",
   },
   {
     question: "What documents are needed?",
-    answer: "Basic documents include the birth certificate, previous report card, transfer certificate if applicable, Aadhaar cards and recent passport-size photographs.",
+    answer:
+      "Basic documents include the birth certificate, previous report card, transfer certificate if applicable, Aadhaar cards and recent passport-size photographs.",
   },
 ];
 
-const enquirySchema = z.object({
-  studentName: z.string().trim().min(2, "Please enter the student's name").max(80),
-  parentName: z.string().trim().min(2, "Please enter the parent's name").max(80),
-  grade: z.string().min(1, "Please select a class"),
-  phone: z.string().trim().regex(/^[0-9 +\-]{7,15}$/, "Enter a valid phone number"),
-  email: z.string().trim().email("Enter a valid email").max(120),
-  message: z.string().trim().max(600).optional().or(z.literal("")),
-});
-
-type EnquiryForm = z.infer<typeof enquirySchema>;
-
-const classes = [
-  "Nursery", "LKG", "UKG",
-  "Class I", "Class II", "Class III", "Class IV",
-  "Class V", "Class VI", "Class VII", "Class VIII",
-];
-
 function AdmissionsPage() {
+  const session = getAcademicSession();
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submissionNotice, setSubmissionNotice] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileReset, setTurnstileReset] = useState(0);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const schoolPhone = "+91 85340 17334";
+  const admissionsProcess = useWebsiteContent(
+    "admissions_process",
+    `Holy Faith School welcomes enquiries for Nursery to Class VIII for the ${session} session. Fill in the form below and the school office will follow up.`,
+  );
+  const admissionsNotice = useWebsiteContent(
+    "admissions_notice",
+    "Admissions are open. Contact the school to learn more about the application process.",
+  );
+  const offeredClasses = useWebsiteContent(
+    "classes_offered",
+    "Nursery, LKG, UKG, Class I, Class II, Class III, Class IV, Class V, Class VI, Class VII, Class VIII",
+  )
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
   const {
     register,
     handleSubmit,
@@ -86,39 +111,74 @@ function AdmissionsPage() {
 
   const onSubmit = async (data: EnquiryForm) => {
     setSubmitError(null);
-    const { error } = await supabase.from("admission_enquiries").insert({
-      student_name: data.studentName,
-      parent_name: data.parentName,
-      grade: data.grade,
-      phone: data.phone,
-      email: data.email,
-      message: data.message || null,
-    });
-    if (error) {
-      setSubmitError("We couldn't submit your enquiry. Please try again or call the school office.");
-      toast.error("We couldn't submit your enquiry. Please try again or call the school office.");
+    if (!isSupabaseConfigured) {
+      setSubmitError("Online submissions are not configured. Please call the school office.");
       return;
     }
-    setSubmitted(true);
-    reset();
-    toast.success("Your enquiry has been received. The school office will contact you shortly.");
+    if (!turnstileToken) {
+      setSubmitError("Please complete the security verification before submitting.");
+      return;
+    }
+
+    try {
+      const { data: result, error } = await supabase.functions.invoke("submit-enquiry", {
+        body: { ...data, turnstileToken },
+      });
+      const response = result as { success?: unknown; notificationSent?: unknown } | null;
+      if (error || response?.success !== true) {
+        throw error ?? new Error("The submission function did not confirm receipt.");
+      }
+      setSubmissionNotice(
+        response.notificationSent === false
+          ? "Your enquiry was received, but the school email alert could not be sent. Please call the office if your request is urgent."
+          : "Thank you — your enquiry has been received. The school office will follow up during office hours (Monday–Saturday, 9 AM–3 PM).",
+      );
+      setSubmitted(true);
+      reset();
+      setTurnstileToken("");
+      setTurnstileReset((value) => value + 1);
+      toast.success("Your enquiry has been received. The school office will contact you shortly.");
+    } catch (error) {
+      if (import.meta.env.DEV) console.warn("Admission enquiry submission failed.", error);
+      setSubmitError(
+        "The online enquiry service is unavailable or not deployed yet. Please try again later or call the school office.",
+      );
+      toast.error("The online enquiry service is unavailable. Please call the school office.");
+    }
   };
 
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
       <PageHero
-        eyebrow="Admissions · Session 2026–27"
+        eyebrow={`Admissions · Session ${session}`}
         title="Apply for admission to Holy Faith School."
-        subtitle="Holy Faith School invites applications for the academic session 2026–27 for Nursery to Class VIII. Fill the enquiry form below — our office will get in touch."
+        subtitle={admissionsProcess}
       />
+      <div className="container-page pt-6">
+        <div className="grid gap-4 rounded-lg border border-secondary/30 bg-secondary/10 p-4 sm:grid-cols-[180px_1fr] sm:items-center">
+          <img
+            src="/images/admissions-school-placeholder.svg"
+            alt="School photo placeholder for admissions at Holy Faith School"
+            width={720}
+            height={480}
+            loading="lazy"
+            className="aspect-[3/2] w-full rounded-md object-cover"
+          />
+          <p className="text-sm text-secondary">{admissionsNotice}</p>
+        </div>
+      </div>
 
       {/* Procedure */}
       <section className="container-page py-20">
         <div className="mb-10 flex items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-primary">A simple path</p>
-            <h2 className="mt-2 font-serif text-3xl font-semibold md:text-4xl">Admission Procedure</h2>
+            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-primary">
+              A simple path
+            </p>
+            <h2 className="mt-2 font-serif text-3xl font-semibold md:text-4xl">
+              Admission Procedure
+            </h2>
           </div>
           <div className="hidden rounded-full border border-border/70 bg-white/70 px-4 py-2 text-sm text-muted-foreground shadow-sm md:block">
             Guided in four easy steps
@@ -126,7 +186,10 @@ function AdmissionsPage() {
         </div>
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {procedure.map((p) => (
-            <div key={p.step} className="rounded-[1.5rem] border border-border/70 bg-white/80 p-6 shadow-[0_18px_48px_-24px_rgba(15,23,42,0.3)] backdrop-blur transition hover:-translate-y-1">
+            <div
+              key={p.step}
+              className="rounded-[1.5rem] border border-border/70 bg-white/80 p-6 shadow-[0_18px_48px_-24px_rgba(15,23,42,0.3)] backdrop-blur transition hover:-translate-y-1"
+            >
               <span className="font-serif text-2xl font-semibold text-primary">{p.step}</span>
               <h3 className="mt-2 font-serif text-lg font-semibold">{p.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{p.body}</p>
@@ -143,7 +206,9 @@ function AdmissionsPage() {
             <ul className="mt-6 space-y-3 text-sm text-foreground/90">
               {documents.map((d) => (
                 <li key={d} className="flex gap-3">
-                  <span className="mt-1 grid size-4 shrink-0 place-items-center rounded-full bg-secondary text-[10px] text-secondary-foreground">✓</span>
+                  <span className="mt-1 grid size-4 shrink-0 place-items-center rounded-full bg-secondary text-[10px] text-secondary-foreground">
+                    ✓
+                  </span>
                   {d}
                 </li>
               ))}
@@ -152,14 +217,18 @@ function AdmissionsPage() {
           <div className="rounded-[1.75rem] border border-border/70 bg-white/80 p-8 shadow-[0_18px_48px_-24px_rgba(15,23,42,0.25)] backdrop-blur">
             <h2 className="font-serif text-2xl font-semibold">Fee Structure</h2>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-              For detailed information regarding the fee structure for each
-              class, parents may contact the school office directly. We will
-              be happy to share the current fee schedule and any applicable
-              concessions.
+              For detailed information regarding the fee structure for each class, parents may
+              contact the school office directly. We will be happy to share the current fee schedule
+              and any applicable concessions.
             </p>
             <div className="mt-6 space-y-2 text-sm">
-              <p><span className="font-semibold text-foreground">📞</span> +91 85340 17345</p>
-              <p><span className="font-semibold text-foreground">✉</span> schoolholyfaith686@gmail.com</p>
+              <p>
+                <span className="font-semibold text-foreground">📞</span> {schoolPhone}
+              </p>
+              <p>
+                <span className="font-semibold text-foreground">✉</span>{" "}
+                schoolholyfaith686@gmail.com
+              </p>
             </div>
           </div>
         </div>
@@ -168,23 +237,34 @@ function AdmissionsPage() {
       <section className="bg-surface-2 py-20">
         <div className="container-page">
           <div className="mb-8 max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-primary">Frequently asked questions</p>
-            <h2 className="mt-2 font-serif text-3xl font-semibold md:text-4xl">Common things parents ask before applying</h2>
+            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-primary">
+              Frequently asked questions
+            </p>
+            <h2 className="mt-2 font-serif text-3xl font-semibold md:text-4xl">
+              Common things parents ask before applying
+            </h2>
           </div>
           <div className="grid gap-4 lg:grid-cols-2">
             {faqs.map((faq, index) => {
               const isOpen = openFaq === index;
               return (
-                <div key={faq.question} className="rounded-[1.35rem] border border-border/70 bg-white/80 p-5 shadow-[0_16px_46px_-24px_rgba(15,23,42,0.24)] backdrop-blur">
+                <div
+                  key={faq.question}
+                  className="rounded-[1.35rem] border border-border/70 bg-white/80 p-5 shadow-[0_16px_46px_-24px_rgba(15,23,42,0.24)] backdrop-blur"
+                >
                   <button
                     type="button"
                     className="flex w-full items-center justify-between gap-3 text-left"
                     onClick={() => setOpenFaq(isOpen ? null : index)}
                   >
                     <span className="text-sm font-semibold text-foreground">{faq.question}</span>
-                    <span className="grid size-8 place-items-center rounded-full bg-primary/10 text-lg text-primary">{isOpen ? "−" : "+"}</span>
+                    <span className="grid size-8 place-items-center rounded-full bg-primary/10 text-lg text-primary">
+                      {isOpen ? "−" : "+"}
+                    </span>
                   </button>
-                  <div className={`grid transition-all duration-300 ${isOpen ? "mt-3 grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+                  <div
+                    className={`grid transition-all duration-300 ${isOpen ? "mt-3 grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+                  >
                     <div className="overflow-hidden">
                       <p className="text-sm leading-relaxed text-muted-foreground">{faq.answer}</p>
                     </div>
@@ -201,16 +281,25 @@ function AdmissionsPage() {
         <div className="mx-auto max-w-3xl rounded-[2rem] border border-border/70 bg-[linear-gradient(135deg,_rgba(255,255,255,1)_0%,_rgba(248,244,232,0.92)_100%)] p-8 shadow-[0_20px_80px_-34px_rgba(15,23,42,0.35)] md:p-10">
           <h2 className="font-serif text-3xl font-semibold">Admission Enquiry Form</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Submit the form below and the school office will contact you. Fields marked with <span className="font-semibold text-destructive">*</span> are required.
+            Submit the form below and the school office will contact you. Fields marked with{" "}
+            <span className="font-semibold text-destructive">*</span> are required.
           </p>
 
           {submitted && (
-            <div className="mt-6 rounded-md border border-secondary/30 bg-secondary/10 px-4 py-3 text-sm text-secondary">
-              Thank you — your enquiry has been received. The school office will get in touch with you shortly.
+            <div
+              role="status"
+              aria-live="polite"
+              className="mt-6 rounded-md border border-secondary/30 bg-secondary/10 px-4 py-3 text-sm text-secondary"
+            >
+              {submissionNotice}
             </div>
           )}
           {submitError && (
-            <div className="mt-6 rounded-md border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+            <div
+              role="alert"
+              aria-live="assertive"
+              className="mt-6 rounded-md border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+            >
               {submitError}
             </div>
           )}
@@ -236,8 +325,14 @@ function AdmissionsPage() {
             </Field>
             <Field label="Class Applying For" required error={errors.grade?.message}>
               <select {...register("grade")} className="form-input" defaultValue="">
-                <option value="" disabled>Select a class</option>
-                {classes.map((c) => <option key={c} value={c}>{c}</option>)}
+                <option value="" disabled>
+                  Select a class
+                </option>
+                {offeredClasses.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
               </select>
             </Field>
             <Field label="Phone Number" required error={errors.phone?.message}>
@@ -258,7 +353,11 @@ function AdmissionsPage() {
                 placeholder="you@example.com"
               />
             </Field>
-            <Field label="Message (optional)" error={errors.message?.message} className="sm:col-span-2">
+            <Field
+              label="Message (optional)"
+              error={errors.message?.message}
+              className="sm:col-span-2"
+            >
               <textarea
                 {...register("message")}
                 rows={4}
@@ -267,6 +366,15 @@ function AdmissionsPage() {
                 placeholder="Anything we should know about your child or your enquiry."
               />
             </Field>
+            <div aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden">
+              <label>
+                Leave this field empty
+                <input {...register("website")} type="text" tabIndex={-1} autoComplete="off" />
+              </label>
+            </div>
+            <div className="sm:col-span-2">
+              <TurnstileWidget key={turnstileReset} onVerify={setTurnstileToken} />
+            </div>
             <div className="sm:col-span-2">
               <button
                 type="submit"
@@ -276,7 +384,8 @@ function AdmissionsPage() {
                 {isSubmitting ? "Sending…" : "Submit Enquiry"}
               </button>
               <p className="mt-3 text-center text-xs text-muted-foreground">
-                Your details are securely sent to the school office. We will contact you on the phone or email you provided.
+                Your details are securely sent to the school office. We will contact you on the
+                phone or email you provided.
               </p>
             </div>
           </form>

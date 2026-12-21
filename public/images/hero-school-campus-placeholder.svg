@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1100" viewBox="0 0 1800 1100">
+  <rect width="1800" height="1100" fill="#eadfc9"/>
+  <path d="m0 670 360-320 290 240 370-390 780 580v320H0Z" fill="#bba88b"/>
+  <path d="m0 800 440-210 380 155 410-275 570 275v355H0Z" fill="#d4c2a3"/>
+  <rect x="570" y="510" width="670" height="430" rx="16" fill="#fffaf0" stroke="#765c48" stroke-width="14"/>
+  <path d="M520 530 905 270l390 260Z" fill="#6b1f2a"/>
+  <g fill="#88a8ab"><rect x="650" y="610" width="150" height="150"/><rect x="1010" y="610" width="150" height="150"/></g>
+  <rect x="850" y="720" width="115" height="220" fill="#765c48"/>
+  <text x="900" y="1030" text-anchor="middle" fill="#493a30" font-family="Arial,sans-serif" font-size="40">Campus photo placeholder</text>
+</svg>

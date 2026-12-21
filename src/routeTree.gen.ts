@@ -9,52 +9,35 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as InfrastructureRouteImport } from './routes/infrastructure'
-import { Route as ContactRouteImport } from './routes/contact'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AdmissionsRouteImport } from './routes/admissions'
-import { Route as ActivitiesRouteImport } from './routes/activities'
-import { Route as AcademicsRouteImport } from './routes/academics'
-import { Route as AboutRouteImport } from './routes/about'
-import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AuthenticatedAdmissionsPanelRouteImport } from './routes/_authenticated/admissions-panel'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as AcademicsRouteImport } from './routes/academics'
+import { Route as ActivitiesRouteImport } from './routes/activities'
+import { Route as AdmissionsRouteImport } from './routes/admissions'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as FacultyRouteImport } from './routes/faculty'
+import { Route as FeesRouteImport } from './routes/fees'
+import { Route as GalleryRouteImport } from './routes/gallery'
+import { Route as InfrastructureRouteImport } from './routes/infrastructure'
+import { Route as NoticesRouteImport } from './routes/notices'
+import { Route as PrincipalMessageRouteImport } from './routes/principal-message'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedAdmissionsPanelRouteImport } from './routes/_authenticated/admissions-panel'
+import { Route as AuthenticatedContentManagementRouteImport } from './routes/_authenticated/content-management'
+import { Route as AuthenticatedGalleryManagementRouteImport } from './routes/_authenticated/gallery-management'
+import { Route as AuthenticatedImageManagementRouteImport } from './routes/_authenticated/image-management'
 
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const InfrastructureRoute = InfrastructureRouteImport.update({
-  id: '/infrastructure',
-  path: '/infrastructure',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ContactRoute = ContactRouteImport.update({
-  id: '/contact',
-  path: '/contact',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdmissionsRoute = AdmissionsRouteImport.update({
-  id: '/admissions',
-  path: '/admissions',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ActivitiesRoute = ActivitiesRouteImport.update({
-  id: '/activities',
-  path: '/activities',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AcademicsRoute = AcademicsRouteImport.update({
-  id: '/academics',
-  path: '/academics',
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -62,14 +45,75 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
-  id: '/_authenticated',
+const AcademicsRoute = AcademicsRouteImport.update({
+  id: '/academics',
+  path: '/academics',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const ActivitiesRoute = ActivitiesRouteImport.update({
+  id: '/activities',
+  path: '/activities',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AdmissionsRoute = AdmissionsRouteImport.update({
+  id: '/admissions',
+  path: '/admissions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FacultyRoute = FacultyRouteImport.update({
+  id: '/faculty',
+  path: '/faculty',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeesRoute = FeesRouteImport.update({
+  id: '/fees',
+  path: '/fees',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GalleryRoute = GalleryRouteImport.update({
+  id: '/gallery',
+  path: '/gallery',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InfrastructureRoute = InfrastructureRouteImport.update({
+  id: '/infrastructure',
+  path: '/infrastructure',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NoticesRoute = NoticesRouteImport.update({
+  id: '/notices',
+  path: '/notices',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrincipalMessageRoute = PrincipalMessageRouteImport.update({
+  id: '/principal-message',
+  path: '/principal-message',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedAdmissionsPanelRoute =
   AuthenticatedAdmissionsPanelRouteImport.update({
@@ -77,11 +121,24 @@ const AuthenticatedAdmissionsPanelRoute =
     path: '/admissions-panel',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
+const AuthenticatedContentManagementRoute =
+  AuthenticatedContentManagementRouteImport.update({
+    id: '/content-management',
+    path: '/content-management',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedGalleryManagementRoute =
+  AuthenticatedGalleryManagementRouteImport.update({
+    id: '/gallery-management',
+    path: '/gallery-management',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedImageManagementRoute =
+  AuthenticatedImageManagementRouteImport.update({
+    id: '/image-management',
+    path: '/image-management',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -91,10 +148,19 @@ export interface FileRoutesByFullPath {
   '/admissions': typeof AdmissionsRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
+  '/faculty': typeof FacultyRoute
+  '/fees': typeof FeesRoute
+  '/gallery': typeof GalleryRoute
   '/infrastructure': typeof InfrastructureRoute
+  '/notices': typeof NoticesRoute
+  '/principal-message': typeof PrincipalMessageRoute
+  '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/admissions-panel': typeof AuthenticatedAdmissionsPanelRoute
+  '/content-management': typeof AuthenticatedContentManagementRoute
+  '/gallery-management': typeof AuthenticatedGalleryManagementRoute
+  '/image-management': typeof AuthenticatedImageManagementRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -104,10 +170,19 @@ export interface FileRoutesByTo {
   '/admissions': typeof AdmissionsRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
+  '/faculty': typeof FacultyRoute
+  '/fees': typeof FeesRoute
+  '/gallery': typeof GalleryRoute
   '/infrastructure': typeof InfrastructureRoute
+  '/notices': typeof NoticesRoute
+  '/principal-message': typeof PrincipalMessageRoute
+  '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/admissions-panel': typeof AuthenticatedAdmissionsPanelRoute
+  '/content-management': typeof AuthenticatedContentManagementRoute
+  '/gallery-management': typeof AuthenticatedGalleryManagementRoute
+  '/image-management': typeof AuthenticatedImageManagementRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -119,10 +194,19 @@ export interface FileRoutesById {
   '/admissions': typeof AdmissionsRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
+  '/faculty': typeof FacultyRoute
+  '/fees': typeof FeesRoute
+  '/gallery': typeof GalleryRoute
   '/infrastructure': typeof InfrastructureRoute
+  '/notices': typeof NoticesRoute
+  '/principal-message': typeof PrincipalMessageRoute
+  '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/admissions-panel': typeof AuthenticatedAdmissionsPanelRoute
+  '/_authenticated/content-management': typeof AuthenticatedContentManagementRoute
+  '/_authenticated/gallery-management': typeof AuthenticatedGalleryManagementRoute
+  '/_authenticated/image-management': typeof AuthenticatedImageManagementRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -134,10 +218,19 @@ export interface FileRouteTypes {
     | '/admissions'
     | '/auth'
     | '/contact'
+    | '/faculty'
+    | '/fees'
+    | '/gallery'
     | '/infrastructure'
+    | '/notices'
+    | '/principal-message'
+    | '/privacy'
     | '/sitemap.xml'
     | '/admin'
     | '/admissions-panel'
+    | '/content-management'
+    | '/gallery-management'
+    | '/image-management'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -147,10 +240,19 @@ export interface FileRouteTypes {
     | '/admissions'
     | '/auth'
     | '/contact'
+    | '/faculty'
+    | '/fees'
+    | '/gallery'
     | '/infrastructure'
+    | '/notices'
+    | '/principal-message'
+    | '/privacy'
     | '/sitemap.xml'
     | '/admin'
     | '/admissions-panel'
+    | '/content-management'
+    | '/gallery-management'
+    | '/image-management'
   id:
     | '__root__'
     | '/'
@@ -161,10 +263,19 @@ export interface FileRouteTypes {
     | '/admissions'
     | '/auth'
     | '/contact'
+    | '/faculty'
+    | '/fees'
+    | '/gallery'
     | '/infrastructure'
+    | '/notices'
+    | '/principal-message'
+    | '/privacy'
     | '/sitemap.xml'
     | '/_authenticated/admin'
     | '/_authenticated/admissions-panel'
+    | '/_authenticated/content-management'
+    | '/_authenticated/gallery-management'
+    | '/_authenticated/image-management'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -176,66 +287,23 @@ export interface RootRouteChildren {
   AdmissionsRoute: typeof AdmissionsRoute
   AuthRoute: typeof AuthRoute
   ContactRoute: typeof ContactRoute
+  FacultyRoute: typeof FacultyRoute
+  FeesRoute: typeof FeesRoute
+  GalleryRoute: typeof GalleryRoute
   InfrastructureRoute: typeof InfrastructureRoute
+  NoticesRoute: typeof NoticesRoute
+  PrincipalMessageRoute: typeof PrincipalMessageRoute
+  PrivacyRoute: typeof PrivacyRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/infrastructure': {
-      id: '/infrastructure'
-      path: '/infrastructure'
-      fullPath: '/infrastructure'
-      preLoaderRoute: typeof InfrastructureRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/contact': {
-      id: '/contact'
-      path: '/contact'
-      fullPath: '/contact'
-      preLoaderRoute: typeof ContactRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admissions': {
-      id: '/admissions'
-      path: '/admissions'
-      fullPath: '/admissions'
-      preLoaderRoute: typeof AdmissionsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/activities': {
-      id: '/activities'
-      path: '/activities'
-      fullPath: '/activities'
-      preLoaderRoute: typeof ActivitiesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/academics': {
-      id: '/academics'
-      path: '/academics'
-      fullPath: '/academics'
-      preLoaderRoute: typeof AcademicsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/about': {
-      id: '/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof AboutRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -245,19 +313,103 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/admissions-panel': {
-      id: '/_authenticated/admissions-panel'
-      path: '/admissions-panel'
-      fullPath: '/admissions-panel'
-      preLoaderRoute: typeof AuthenticatedAdmissionsPanelRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/academics': {
+      id: '/academics'
+      path: '/academics'
+      fullPath: '/academics'
+      preLoaderRoute: typeof AcademicsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/activities': {
+      id: '/activities'
+      path: '/activities'
+      fullPath: '/activities'
+      preLoaderRoute: typeof ActivitiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admissions': {
+      id: '/admissions'
+      path: '/admissions'
+      fullPath: '/admissions'
+      preLoaderRoute: typeof AdmissionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faculty': {
+      id: '/faculty'
+      path: '/faculty'
+      fullPath: '/faculty'
+      preLoaderRoute: typeof FacultyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fees': {
+      id: '/fees'
+      path: '/fees'
+      fullPath: '/fees'
+      preLoaderRoute: typeof FeesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gallery': {
+      id: '/gallery'
+      path: '/gallery'
+      fullPath: '/gallery'
+      preLoaderRoute: typeof GalleryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/infrastructure': {
+      id: '/infrastructure'
+      path: '/infrastructure'
+      fullPath: '/infrastructure'
+      preLoaderRoute: typeof InfrastructureRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notices': {
+      id: '/notices'
+      path: '/notices'
+      fullPath: '/notices'
+      preLoaderRoute: typeof NoticesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/principal-message': {
+      id: '/principal-message'
+      path: '/principal-message'
+      fullPath: '/principal-message'
+      preLoaderRoute: typeof PrincipalMessageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin': {
       id: '/_authenticated/admin'
@@ -266,17 +418,51 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admissions-panel': {
+      id: '/_authenticated/admissions-panel'
+      path: '/admissions-panel'
+      fullPath: '/admissions-panel'
+      preLoaderRoute: typeof AuthenticatedAdmissionsPanelRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/content-management': {
+      id: '/_authenticated/content-management'
+      path: '/content-management'
+      fullPath: '/content-management'
+      preLoaderRoute: typeof AuthenticatedContentManagementRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/gallery-management': {
+      id: '/_authenticated/gallery-management'
+      path: '/gallery-management'
+      fullPath: '/gallery-management'
+      preLoaderRoute: typeof AuthenticatedGalleryManagementRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/image-management': {
+      id: '/_authenticated/image-management'
+      path: '/image-management'
+      fullPath: '/image-management'
+      preLoaderRoute: typeof AuthenticatedImageManagementRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedAdmissionsPanelRoute: typeof AuthenticatedAdmissionsPanelRoute
+  AuthenticatedContentManagementRoute: typeof AuthenticatedContentManagementRoute
+  AuthenticatedGalleryManagementRoute: typeof AuthenticatedGalleryManagementRoute
+  AuthenticatedImageManagementRoute: typeof AuthenticatedImageManagementRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedAdmissionsPanelRoute: AuthenticatedAdmissionsPanelRoute,
+  AuthenticatedContentManagementRoute: AuthenticatedContentManagementRoute,
+  AuthenticatedGalleryManagementRoute: AuthenticatedGalleryManagementRoute,
+  AuthenticatedImageManagementRoute: AuthenticatedImageManagementRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -291,7 +477,13 @@ const rootRouteChildren: RootRouteChildren = {
   AdmissionsRoute: AdmissionsRoute,
   AuthRoute: AuthRoute,
   ContactRoute: ContactRoute,
+  FacultyRoute: FacultyRoute,
+  FeesRoute: FeesRoute,
+  GalleryRoute: GalleryRoute,
   InfrastructureRoute: InfrastructureRoute,
+  NoticesRoute: NoticesRoute,
+  PrincipalMessageRoute: PrincipalMessageRoute,
+  PrivacyRoute: PrivacyRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
 }
 export const routeTree = rootRouteImport

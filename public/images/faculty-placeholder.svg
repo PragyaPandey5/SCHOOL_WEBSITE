@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <rect width="1200" height="900" fill="#f7f1e5"/>
+  <circle cx="600" cy="300" r="145" fill="#d9b786"/>
+  <path d="M300 780c0-210 120-330 300-330s300 120 300 330" fill="#6b1f2a"/>
+  <text x="600" y="850" text-anchor="middle" fill="#493a30" font-family="Arial,sans-serif" font-size="38">Faculty photo placeholder</text>
+</svg>

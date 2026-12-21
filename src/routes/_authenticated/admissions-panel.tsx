@@ -17,7 +17,7 @@ type Enquiry = {
 export const Route = createFileRoute("/_authenticated/admissions-panel")({
   head: () => ({
     meta: [
-      { title: "Admissions Panel — Holy Faith School" },
+      { title: "Admissions Panel | Holy Faith School Champawat" },
       { name: "robots", content: "noindex,nofollow" },
     ],
   }),
@@ -29,7 +29,10 @@ function AdmissionsPanelPage() {
   const [error, setError] = useState<string | null>(null);
 
   const load = async () => {
-    const { data, error } = await supabase.from("admission_enquiries").select("*").order("created_at", { ascending: false });
+    const { data, error } = await supabase
+      .from("admission_enquiries")
+      .select("*")
+      .order("created_at", { ascending: false });
     if (error) {
       setError(error.message);
       setRows([]);
@@ -65,11 +68,16 @@ function AdmissionsPanelPage() {
       <header className="border-b border-border bg-surface">
         <div className="container-page flex flex-col gap-3 py-4 md:flex-row md:items-center md:justify-between">
           <div>
-            <Link to="/admin" className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground hover:text-foreground">
+            <Link
+              to="/admin"
+              className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground hover:text-foreground"
+            >
               ← Back to school dashboard
             </Link>
             <h1 className="mt-2 font-serif text-2xl font-semibold">Admissions Management</h1>
-            <p className="mt-1 text-sm text-muted-foreground">Track every application, update its progress, and prepare a report.</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Track every application, update its progress, and prepare a report.
+            </p>
           </div>
           <button
             type="button"
@@ -141,7 +149,9 @@ function AdmissionsPanelPage() {
                       <div>{row.phone}</div>
                       <div className="text-muted-foreground">{row.email}</div>
                     </td>
-                    <td className="px-4 py-3 max-w-xs text-xs text-muted-foreground">{row.message || "—"}</td>
+                    <td className="px-4 py-3 max-w-xs text-xs text-muted-foreground">
+                      {row.message || "—"}
+                    </td>
                     <td className="px-4 py-3">
                       <select
                         value={row.status}
@@ -155,7 +165,10 @@ function AdmissionsPanelPage() {
                       </select>
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <button onClick={() => remove(row.id)} className="text-xs text-destructive hover:underline">
+                      <button
+                        onClick={() => remove(row.id)}
+                        className="text-xs text-destructive hover:underline"
+                      >
                         Delete
                       </button>
                     </td>

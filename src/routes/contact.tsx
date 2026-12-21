@@ -2,38 +2,36 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { PageHero } from "@/components/PageHero";
 import { Toaster } from "@/components/ui/sonner";
-
-const contactSchema = z.object({
-  name: z.string().trim().min(2, "Please enter your name").max(80),
-  email: z.string().trim().email("Enter a valid email").max(120),
-  phone: z.string().trim().regex(/^[0-9 +\-]{7,15}$/, "Enter a valid phone number"),
-  message: z.string().trim().max(1000).optional().or(z.literal("")),
-});
-
-type ContactForm = z.infer<typeof contactSchema>;
+import { TurnstileWidget } from "@/components/TurnstileWidget";
+import { createSeoHead } from "@/lib/seo";
+import { contactSchema, type ContactForm } from "@/lib/form-schemas";
 
 export const Route = createFileRoute("/contact")({
-  head: () => ({
-    meta: [
-      { title: "Contact — Holy Faith School, Champawat" },
-      { name: "description", content: "Contact Holy Faith School, Madli, Champawat, Uttarakhand. Phone, email and school office address for admission and general enquiries." },
-      { property: "og:title", content: "Contact Holy Faith School" },
-      { property: "og:description", content: "Reach the school office in Madli, Champawat, Uttarakhand." },
-    ],
-  }),
+  head: () =>
+    createSeoHead(
+      "Contact | Holy Faith School Champawat",
+      "Contact Holy Faith School in Madli, Champawat, Uttarakhand for admission and general enquiries. Call +91 85340 17334 or email schoolholyfaith686@gmail.com.",
+      "/contact",
+    ),
   component: ContactPage,
 });
 
 function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submissionNotice, setSubmissionNotice] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileReset, setTurnstileReset] = useState(0);
+  const schoolPhone = "+91 85340 17334";
+  const schoolEmail = "schoolholyfaith686@gmail.com";
+  const schoolAddress = "Madli, Champawat, Uttarakhand, India";
+  const mapEmbedUrl = "{{EXACT_GOOGLE_MAPS_EMBED_URL}}";
   const {
     register,
     handleSubmit,
@@ -43,23 +41,40 @@ function ContactPage() {
 
   const onSubmit = async (data: ContactForm) => {
     setSubmitError(null);
-
-    const { error } = await supabase.from("contact_messages").insert({
-      name: data.name,
-      email: data.email,
-      phone: data.phone,
-      message: data.message || null,
-    });
-
-    if (error) {
-      setSubmitError("We couldn't submit your message. Please try again or contact us directly via phone or email.");
-      toast.error("We couldn't submit your message. Please try again or contact us directly via phone or email.");
+    if (!isSupabaseConfigured) {
+      setSubmitError("Online messages are not configured. Please call or email the school office.");
+      return;
+    }
+    if (!turnstileToken) {
+      setSubmitError("Please complete the security verification before sending your message.");
       return;
     }
 
-    setSubmitted(true);
-    reset();
-    toast.success("Your message has been sent. The school office will reply shortly.");
+    try {
+      const { data: result, error } = await supabase.functions.invoke("submit-contact", {
+        body: { ...data, turnstileToken },
+      });
+      const response = result as { success?: unknown; notificationSent?: unknown } | null;
+      if (error || response?.success !== true) {
+        throw error ?? new Error("The submission function did not confirm receipt.");
+      }
+      setSubmissionNotice(
+        response.notificationSent === false
+          ? "Your message was received, but the school email alert could not be sent. Please call the office if your request is urgent."
+          : "Thank you — your message has been received. The school office will follow up during office hours (Monday–Saturday, 9 AM–3 PM).",
+      );
+      setSubmitted(true);
+      reset();
+      setTurnstileToken("");
+      setTurnstileReset((value) => value + 1);
+      toast.success("Your message has been sent. The school office will reply shortly.");
+    } catch (error) {
+      if (import.meta.env.DEV) console.warn("Contact message submission failed.", error);
+      setSubmitError(
+        "The online contact service is unavailable or not deployed yet. Please try again later, call the school, or email the office.",
+      );
+      toast.error("The online contact service is unavailable. Please contact the school directly.");
+    }
   };
 
   return (
@@ -74,17 +89,18 @@ function ContactPage() {
       <section className="container-page py-16">
         <div className="grid gap-6 md:grid-cols-3">
           <Card icon="📍" title="Address">
-            Holy Faith School<br />
-            Madli, Champawat<br />
-            Uttarakhand, India
+            {schoolAddress}
           </Card>
           <Card icon="📞" title="Phone">
-            <a className="hover:text-primary" href="tel:+918534017345">+91 85340 17345</a><br />
+            <a className="hover:text-primary" href={`tel:${schoolPhone.replace(/[^\d+]/g, "")}`}>
+              {schoolPhone}
+            </a>
+            <br />
             <span className="text-xs text-muted-foreground">Mon – Sat, 9 AM – 3 PM</span>
           </Card>
           <Card icon="✉" title="Email">
-            <a className="break-all hover:text-primary" href="mailto:schoolholyfaith686@gmail.com">
-              schoolholyfaith686@gmail.com
+            <a className="break-all hover:text-primary" href={`mailto:${schoolEmail}`}>
+              {schoolEmail}
             </a>
           </Card>
         </div>
@@ -93,16 +109,25 @@ function ContactPage() {
           <div className="rounded-[1.75rem] border border-border/70 bg-white/80 p-8 shadow-[0_18px_48px_-24px_rgba(15,23,42,0.25)] backdrop-blur">
             <h2 className="font-serif text-3xl font-semibold">Send us a message</h2>
             <p className="mt-3 text-sm text-muted-foreground">
-              Use this form for general enquiries, admission questions, or school visit requests. Our team will reply shortly.
+              Use this form for general enquiries, admission questions, or school visit requests.
+              Our team will reply shortly.
             </p>
 
             {submitted && (
-              <div className="mt-6 rounded-2xl border border-secondary/30 bg-secondary/10 px-4 py-3 text-sm text-secondary">
-                Thank you — your message has been submitted. The school will contact you soon.
+              <div
+                role="status"
+                aria-live="polite"
+                className="mt-6 rounded-2xl border border-secondary/30 bg-secondary/10 px-4 py-3 text-sm text-secondary"
+              >
+                {submissionNotice}
               </div>
             )}
             {submitError && (
-              <div className="mt-6 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+              <div
+                role="alert"
+                aria-live="assertive"
+                className="mt-6 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+              >
                 {submitError}
               </div>
             )}
@@ -144,6 +169,16 @@ function ContactPage() {
                   placeholder="Write your question or comment here."
                 />
               </Field>
+              <div
+                aria-hidden="true"
+                className="absolute -left-[10000px] h-px w-px overflow-hidden"
+              >
+                <label>
+                  Leave this field empty
+                  <input {...register("website")} type="text" tabIndex={-1} autoComplete="off" />
+                </label>
+              </div>
+              <TurnstileWidget key={turnstileReset} onVerify={setTurnstileToken} />
               <button
                 type="submit"
                 disabled={isSubmitting}
@@ -156,7 +191,7 @@ function ContactPage() {
 
           <div className="space-y-6">
             <a
-              href="mailto:schoolholyfaith686@gmail.com?subject=General%20Enquiry"
+              href={`mailto:${schoolEmail}?subject=General%20Enquiry`}
               className="rounded-[1.5rem] border border-border bg-primary p-8 text-primary-foreground shadow-[0_16px_40px_-18px_rgba(146,64,14,0.8)] transition hover:-translate-y-0.5 hover:opacity-95"
             >
               <h3 className="font-serif text-2xl font-semibold">Email the office</h3>
@@ -166,14 +201,16 @@ function ContactPage() {
               <span className="mt-6 inline-flex text-sm font-semibold">Open mail app →</span>
             </a>
             <a
-              href="tel:+918534017345"
+              href="tel:+918534017334"
               className="rounded-[1.5rem] border border-border bg-surface p-8 transition hover:-translate-y-0.5 hover:bg-surface-2"
             >
               <h3 className="font-serif text-2xl font-semibold">Call the school</h3>
               <p className="mt-2 text-sm text-muted-foreground">
                 Speak directly to our office between 9 AM and 3 PM, Monday to Saturday.
               </p>
-              <span className="mt-6 inline-flex text-sm font-semibold text-primary">+91 85340 17345 →</span>
+              <span className="mt-6 inline-flex text-sm font-semibold text-primary">
+                {schoolPhone} →
+              </span>
             </a>
           </div>
         </div>
@@ -181,14 +218,28 @@ function ContactPage() {
 
       <section className="bg-surface-2 py-16">
         <div className="container-page">
+          <img
+            src="/images/contact-school-placeholder.svg"
+            alt="School photo placeholder for Holy Faith School in Madli, Champawat"
+            width={1600}
+            height={700}
+            loading="lazy"
+            className="mb-6 aspect-[16/7] w-full rounded-2xl object-cover"
+          />
           <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
-            <iframe
-              title="Holy Faith School location, Champawat"
-              src="https://www.google.com/maps?q=Champawat,+Uttarakhand&output=embed"
-              className="h-[420px] w-full"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
+            {mapEmbedUrl.startsWith("https://") && !mapEmbedUrl.includes("{{") ? (
+              <iframe
+                title="Holy Faith School location, Champawat"
+                src={mapEmbedUrl}
+                className="h-[420px] w-full"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            ) : (
+              <p className="grid h-[420px] place-items-center px-6 text-center text-sm text-muted-foreground">
+                School map will appear here after the location embed URL is configured.
+              </p>
+            )}
           </div>
         </div>
       </section>
@@ -221,7 +272,9 @@ function ContactPage() {
 function Card({ icon, title, children }: { icon: string; title: string; children: ReactNode }) {
   return (
     <div className="rounded-[1.5rem] border border-border/70 bg-white/80 p-6 shadow-[0_16px_44px_-24px_rgba(15,23,42,0.25)] backdrop-blur">
-      <div className="grid size-12 place-items-center rounded-xl bg-primary/10 text-2xl">{icon}</div>
+      <div className="grid size-12 place-items-center rounded-xl bg-primary/10 text-2xl">
+        {icon}
+      </div>
       <h3 className="mt-5 font-serif text-lg font-semibold">{title}</h3>
       <div className="mt-2 text-sm leading-relaxed text-muted-foreground">{children}</div>
     </div>

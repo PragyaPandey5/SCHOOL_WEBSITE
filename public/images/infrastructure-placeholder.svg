@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <rect width="1200" height="900" fill="#f7f1e5"/>
+  <rect x="180" y="280" width="840" height="430" rx="20" fill="#fffaf0" stroke="#765c48" stroke-width="14"/>
+  <path d="M140 310 600 100l460 210Z" fill="#6b1f2a"/>
+  <g fill="#9db8a5"><rect x="265" y="390" width="160" height="140"/><rect x="520" y="390" width="160" height="140"/><rect x="775" y="390" width="160" height="140"/></g>
+  <rect x="525" y="565" width="150" height="145" fill="#765c48"/>
+  <text x="600" y="815" text-anchor="middle" fill="#493a30" font-family="Arial,sans-serif" font-size="38">Facilities photo placeholder</text>
+</svg>
