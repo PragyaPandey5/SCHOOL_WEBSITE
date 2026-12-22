@@ -27,9 +27,11 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAdmissionsPanelRouteImport } from './routes/_authenticated/admissions-panel'
+import { Route as AuthenticatedChangePasswordRouteImport } from './routes/_authenticated/change-password'
 import { Route as AuthenticatedContentManagementRouteImport } from './routes/_authenticated/content-management'
 import { Route as AuthenticatedGalleryManagementRouteImport } from './routes/_authenticated/gallery-management'
 import { Route as AuthenticatedImageManagementRouteImport } from './routes/_authenticated/image-management'
+import { Route as AuthenticatedMfaRouteImport } from './routes/_authenticated/mfa'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -121,6 +123,12 @@ const AuthenticatedAdmissionsPanelRoute =
     path: '/admissions-panel',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedChangePasswordRoute =
+  AuthenticatedChangePasswordRouteImport.update({
+    id: '/change-password',
+    path: '/change-password',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedContentManagementRoute =
   AuthenticatedContentManagementRouteImport.update({
     id: '/content-management',
@@ -139,6 +147,11 @@ const AuthenticatedImageManagementRoute =
     path: '/image-management',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedMfaRoute = AuthenticatedMfaRouteImport.update({
+  id: '/mfa',
+  path: '/mfa',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -158,9 +171,11 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/admissions-panel': typeof AuthenticatedAdmissionsPanelRoute
+  '/change-password': typeof AuthenticatedChangePasswordRoute
   '/content-management': typeof AuthenticatedContentManagementRoute
   '/gallery-management': typeof AuthenticatedGalleryManagementRoute
   '/image-management': typeof AuthenticatedImageManagementRoute
+  '/mfa': typeof AuthenticatedMfaRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -180,9 +195,11 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/admissions-panel': typeof AuthenticatedAdmissionsPanelRoute
+  '/change-password': typeof AuthenticatedChangePasswordRoute
   '/content-management': typeof AuthenticatedContentManagementRoute
   '/gallery-management': typeof AuthenticatedGalleryManagementRoute
   '/image-management': typeof AuthenticatedImageManagementRoute
+  '/mfa': typeof AuthenticatedMfaRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -204,9 +221,11 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/admissions-panel': typeof AuthenticatedAdmissionsPanelRoute
+  '/_authenticated/change-password': typeof AuthenticatedChangePasswordRoute
   '/_authenticated/content-management': typeof AuthenticatedContentManagementRoute
   '/_authenticated/gallery-management': typeof AuthenticatedGalleryManagementRoute
   '/_authenticated/image-management': typeof AuthenticatedImageManagementRoute
+  '/_authenticated/mfa': typeof AuthenticatedMfaRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -228,9 +247,11 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/admin'
     | '/admissions-panel'
+    | '/change-password'
     | '/content-management'
     | '/gallery-management'
     | '/image-management'
+    | '/mfa'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -250,9 +271,11 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/admin'
     | '/admissions-panel'
+    | '/change-password'
     | '/content-management'
     | '/gallery-management'
     | '/image-management'
+    | '/mfa'
   id:
     | '__root__'
     | '/'
@@ -273,9 +296,11 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/_authenticated/admin'
     | '/_authenticated/admissions-panel'
+    | '/_authenticated/change-password'
     | '/_authenticated/content-management'
     | '/_authenticated/gallery-management'
     | '/_authenticated/image-management'
+    | '/_authenticated/mfa'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -425,6 +450,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdmissionsPanelRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/change-password': {
+      id: '/_authenticated/change-password'
+      path: '/change-password'
+      fullPath: '/change-password'
+      preLoaderRoute: typeof AuthenticatedChangePasswordRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/content-management': {
       id: '/_authenticated/content-management'
       path: '/content-management'
@@ -446,23 +478,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedImageManagementRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/mfa': {
+      id: '/_authenticated/mfa'
+      path: '/mfa'
+      fullPath: '/mfa'
+      preLoaderRoute: typeof AuthenticatedMfaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedAdmissionsPanelRoute: typeof AuthenticatedAdmissionsPanelRoute
+  AuthenticatedChangePasswordRoute: typeof AuthenticatedChangePasswordRoute
   AuthenticatedContentManagementRoute: typeof AuthenticatedContentManagementRoute
   AuthenticatedGalleryManagementRoute: typeof AuthenticatedGalleryManagementRoute
   AuthenticatedImageManagementRoute: typeof AuthenticatedImageManagementRoute
+  AuthenticatedMfaRoute: typeof AuthenticatedMfaRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedAdmissionsPanelRoute: AuthenticatedAdmissionsPanelRoute,
+  AuthenticatedChangePasswordRoute: AuthenticatedChangePasswordRoute,
   AuthenticatedContentManagementRoute: AuthenticatedContentManagementRoute,
   AuthenticatedGalleryManagementRoute: AuthenticatedGalleryManagementRoute,
   AuthenticatedImageManagementRoute: AuthenticatedImageManagementRoute,
+  AuthenticatedMfaRoute: AuthenticatedMfaRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
