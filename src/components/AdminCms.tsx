@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
 import { getAdminUser, supabase } from "@/integrations/supabase/client";
+import { generateId } from "@/lib/generateId";
 import type { Tables } from "@/integrations/supabase/types";
 
 type Enquiry = Tables<"admission_enquiries">;
@@ -11,7 +12,8 @@ type Notice = Tables<"notices">;
 type GalleryImage = Tables<"gallery_images">;
 type StaffMember = Tables<"staff">;
 type SchoolEvent = Tables<"events">;
-type Tab = "enquiries" | "messages" | "notices" | "gallery" | "faculty" | "events";
+type AuditEntry = Tables<"audit_log">;
+type Tab = "enquiries" | "messages" | "notices" | "gallery" | "faculty" | "events" | "activity";
 
 const tabs: Array<{ id: Tab; label: string }> = [
   { id: "enquiries", label: "Enquiries" },
@@ -20,6 +22,7 @@ const tabs: Array<{ id: Tab; label: string }> = [
   { id: "gallery", label: "Gallery" },
   { id: "faculty", label: "Faculty" },
   { id: "events", label: "Events" },
+  { id: "activity", label: "Activity" },
 ];
 
 const inputClass =
@@ -115,12 +118,12 @@ async function uploadMedia(file: File, folder: string): Promise<string> {
   }
 
   const extension = file.name.match(/\.[a-z0-9]+$/i)?.[0].toLowerCase() ?? "";
-  const path = `${folder}/${crypto.randomUUID()}${extension}`;
+  const path = `${folder}/${generateId()}${extension}`;
   const { error } = await supabase.storage.from("school-media").upload(path, file, {
     contentType: file.type,
     upsert: false,
   });
-  if (error) throw error;
+  if (error) throw new Error(`Supabase Storage upload failed: ${error.message}`);
   return path;
 }
 
@@ -134,6 +137,7 @@ export function AdminCms() {
   const [gallery, setGallery] = useState<GalleryImage[]>([]);
   const [faculty, setFaculty] = useState<StaffMember[]>([]);
   const [events, setEvents] = useState<SchoolEvent[]>([]);
+  const [auditEntries, setAuditEntries] = useState<AuditEntry[]>([]);
   const [noticeEdit, setNoticeEdit] = useState<Notice | null>(null);
   const [galleryEdit, setGalleryEdit] = useState<GalleryImage | null>(null);
   const [facultyEdit, setFacultyEdit] = useState<StaffMember | null>(null);
@@ -160,6 +164,7 @@ export function AdminCms() {
         supabase.from("gallery_images").select("*").order("sort_order", { ascending: true }),
         supabase.from("staff").select("*").order("sort_order", { ascending: true }),
         supabase.from("events").select("*").order("event_date", { ascending: false }),
+        supabase.from("audit_log").select("*").order("created_at", { ascending: false }).limit(200),
       ]);
       const failed = results.find((result) => result.error);
       if (failed?.error) throw failed.error;
@@ -169,6 +174,7 @@ export function AdminCms() {
       setGallery(results[3].data);
       setFaculty(results[4].data);
       setEvents(results[5].data);
+      setAuditEntries(results[6].data);
     } catch (loadError) {
       const message = messageOf(loadError);
       if (import.meta.env.DEV) console.warn("Unable to load admin content.", loadError);
@@ -178,6 +184,7 @@ export function AdminCms() {
       setGallery([]);
       setFaculty([]);
       setEvents([]);
+      setAuditEntries([]);
       setError(message);
       toast.error(`Unable to load admin content: ${message}`);
     } finally {
@@ -1328,6 +1335,33 @@ export function AdminCms() {
                   ) : (
                     <p className="rounded-xl border border-dashed border-border p-8 text-center text-muted-foreground">
                       No events yet.
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {activeTab === "activity" && (
+              <div className="overflow-hidden rounded-xl border border-border bg-surface">
+                <div className="border-b border-border px-5 py-4">
+                  <h2 className="font-serif text-2xl font-semibold">Activity</h2>
+                </div>
+                <div className="divide-y divide-border">
+                  {auditEntries.map((entry) => (
+                    <div
+                      key={entry.id}
+                      className="grid gap-1 px-5 py-3 text-sm sm:grid-cols-[1fr_1fr_2fr]"
+                    >
+                      <span className="font-medium capitalize">{entry.action}</span>
+                      <span className="text-muted-foreground">{entry.table_name}</span>
+                      <span className="text-muted-foreground">
+                        {entry.record_id ?? "—"} · {new Date(entry.created_at).toLocaleString()}
+                      </span>
+                    </div>
+                  ))}
+                  {auditEntries.length === 0 && (
+                    <p className="p-8 text-center text-muted-foreground">
+                      No activity recorded yet.
                     </p>
                   )}
                 </div>

@@ -1,4 +1,5 @@
 import { createFileRoute, Link, Outlet, redirect, useNavigate } from "@tanstack/react-router";
+import { useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated")({
@@ -23,17 +24,17 @@ export const Route = createFileRoute("/_authenticated")({
         .from("user_roles")
         .select("role")
         .eq("user_id", userId)
-        .eq("role", "admin")
+        .in("role", ["admin", "editor"])
         .maybeSingle();
       if (error) {
         if (import.meta.env.DEV)
           console.warn("[Admin auth] Unable to verify the admin role.", error);
-        return { isAdmin: false };
+        return { isAdmin: false, isEditor: false };
       }
-      return { isAdmin: role !== null };
+      return { isAdmin: role?.role === "admin", isEditor: role?.role === "editor" };
     } catch (error) {
       if (import.meta.env.DEV) console.warn("[Admin auth] Unable to verify the admin role.", error);
-      return { isAdmin: false };
+      return { isAdmin: false, isEditor: false };
     }
   },
   component: OwnerDashboardLayout,
@@ -43,7 +44,26 @@ const navigation = [{ to: "/admin", label: "Dashboard overview" }] as const;
 
 function OwnerDashboardLayout() {
   const navigate = useNavigate();
-  const { isAdmin } = Route.useRouteContext();
+  const { isAdmin, isEditor } = Route.useRouteContext();
+  const lastActivity = useRef(Date.now());
+
+  useEffect(() => {
+    const markActivity = () => {
+      lastActivity.current = Date.now();
+    };
+    const events = ["mousedown", "keydown", "scroll", "touchstart"] as const;
+    events.forEach((event) => window.addEventListener(event, markActivity, { passive: true }));
+    const timeout = window.setInterval(async () => {
+      if (Date.now() - lastActivity.current >= 30 * 60 * 1000) {
+        await supabase.auth.signOut();
+        await navigate({ to: "/auth" });
+      }
+    }, 60 * 1000);
+    return () => {
+      events.forEach((event) => window.removeEventListener(event, markActivity));
+      window.clearInterval(timeout);
+    };
+  }, [navigate]);
 
   const signOut = async () => {
     const { error } = await supabase.auth.signOut();
@@ -54,7 +74,16 @@ function OwnerDashboardLayout() {
     await navigate({ to: "/auth" });
   };
 
-  if (!isAdmin) {
+  const signOutEverywhere = async () => {
+    const { error } = await supabase.auth.signOut({ scope: "global" });
+    if (error) {
+      console.error("[Owner dashboard] Global sign out failed.", error);
+      return;
+    }
+    await navigate({ to: "/auth" });
+  };
+
+  if (!isAdmin && !isEditor) {
     return (
       <main className="grid min-h-screen place-items-center bg-background px-4">
         <section className="max-w-md rounded-xl border border-border bg-surface p-8 text-center">
@@ -103,6 +132,25 @@ function OwnerDashboardLayout() {
           >
             Log out
           </button>
+          <button
+            type="button"
+            onClick={() => void signOutEverywhere()}
+            className="rounded-lg px-3 py-2.5 text-left text-sm text-white/85 transition hover:bg-white/10 hover:text-white sm:col-span-2 lg:col-span-1"
+          >
+            Sign out everywhere
+          </button>
+          <Link
+            to="/change-password"
+            className="rounded-lg px-3 py-2.5 text-sm text-white/85 transition hover:bg-white/10 hover:text-white"
+          >
+            Change password
+          </Link>
+          <Link
+            to="/mfa"
+            className="rounded-lg px-3 py-2.5 text-sm text-white/85 transition hover:bg-white/10 hover:text-white"
+          >
+            Two-factor authentication
+          </Link>
         </nav>
       </aside>
       <div className="min-w-0 flex-1">

@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import type { Database } from "./types";
 
 function isNewSupabaseApiKey(value: string): boolean {
-  return value.startsWith("sb_publishable_") || value.startsWith("sb_secret_");
+  return value.startsWith("sb_publishable_");
 }
 
 function createSupabaseFetch(supabaseKey: string): typeof fetch {
@@ -32,7 +32,9 @@ const configuredSupabaseKey =
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 function isValidSupabaseUrl(value: string | undefined): value is string {
-  if (!value) return false;
+  if (!value || value !== value.trim() || /\s/.test(value) || /^["']|["']$/.test(value)) {
+    return false;
+  }
   try {
     const url = new URL(value);
     return url.protocol === "https:" || url.protocol === "http:";
@@ -41,13 +43,47 @@ function isValidSupabaseUrl(value: string | undefined): value is string {
   }
 }
 
-export const isSupabaseConfigured =
-  isValidSupabaseUrl(configuredSupabaseUrl) &&
+const isValidSupabaseKey =
   Boolean(configuredSupabaseKey) &&
-  !configuredSupabaseKey?.startsWith("sb_secret_");
+  configuredSupabaseKey === configuredSupabaseKey?.trim() &&
+  !/\s/.test(configuredSupabaseKey ?? "") &&
+  !/^["']|["']$/.test(configuredSupabaseKey ?? "");
+
+export const isSupabaseConfigured = isValidSupabaseUrl(configuredSupabaseUrl) && isValidSupabaseKey;
 
 const supabaseUrl = isSupabaseConfigured ? configuredSupabaseUrl : "http://127.0.0.1:54321";
 const supabaseKey = isSupabaseConfigured ? configuredSupabaseKey : "missing-public-supabase-key";
+
+if (import.meta.env.DEV && typeof window !== "undefined") {
+  if (!isSupabaseConfigured) {
+    const missingSettings = [];
+    if (!isValidSupabaseUrl(configuredSupabaseUrl)) {
+      missingSettings.push("VITE_SUPABASE_URL");
+    }
+    if (!isValidSupabaseKey) {
+      missingSettings.push("VITE_SUPABASE_PUBLISHABLE_KEY or VITE_SUPABASE_ANON_KEY");
+    }
+    console.warn(
+      `[supabase] Missing or invalid ${missingSettings.join(" and ")}. Update .env and restart the dev server.`,
+    );
+  } else {
+    const healthUrl = `${supabaseUrl.replace(/\/+$/, "")}/auth/v1/health`;
+    void fetch(healthUrl)
+      .then((response) => {
+        if (!response.ok) {
+          console.warn(
+            `[supabase] Health check returned HTTP ${response.status}. Verify the project URL and availability.`,
+          );
+        }
+      })
+      .catch((error: unknown) => {
+        console.warn(
+          "[supabase] Health check failed. Verify the project is active and this machine can resolve and reach its URL.",
+          error,
+        );
+      });
+  }
+}
 
 export const supabase = createClient<Database>(supabaseUrl, supabaseKey, {
   global: {
@@ -59,7 +95,7 @@ export const supabase = createClient<Database>(supabaseUrl, supabaseKey, {
   },
 });
 
-export async function getAdminUser() {
+export async function getStaffUser() {
   const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
   if (sessionError) throw sessionError;
   if (!sessionData.session) return null;
@@ -72,8 +108,14 @@ export async function getAdminUser() {
     .from("user_roles")
     .select("role")
     .eq("user_id", data.user.id)
-    .eq("role", "admin")
+    .in("role", ["admin", "editor"])
+    .limit(1)
     .maybeSingle();
   if (roleError) throw roleError;
-  return role ? data.user : null;
+  return role ? { user: data.user, role: role.role } : null;
+}
+
+export async function getAdminUser() {
+  const staff = await getStaffUser();
+  return staff?.role === "admin" ? staff.user : null;
 }

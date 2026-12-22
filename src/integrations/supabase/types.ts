@@ -482,6 +482,33 @@ export type Database = {
         };
         Relationships: [];
       };
+      audit_log: {
+        Row: {
+          action: "create" | "update" | "delete";
+          created_at: string;
+          id: string;
+          record_id: string | null;
+          table_name: string;
+          user_id: string | null;
+        };
+        Insert: {
+          action: "create" | "update" | "delete";
+          created_at?: string;
+          id?: string;
+          record_id?: string | null;
+          table_name: string;
+          user_id?: string | null;
+        };
+        Update: {
+          action?: "create" | "update" | "delete";
+          created_at?: string;
+          id?: string;
+          record_id?: string | null;
+          table_name?: string;
+          user_id?: string | null;
+        };
+        Relationships: [];
+      };
       user_roles: {
         Row: {
           created_at: string;
@@ -521,7 +548,7 @@ export type Database = {
       };
     };
     Enums: {
-      app_role: "admin" | "user";
+      app_role: "admin" | "editor" | "user";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -643,7 +670,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "user"],
+      app_role: ["admin", "editor", "user"],
     },
   },
 } as const;
