@@ -68,6 +68,14 @@ function FacultyPage() {
         subtitle="Meet the team supporting our students' learning and development."
       />
       <main className="container-page py-16">
+        <img
+          src="/images/school-photo-04.webp"
+          alt="Holy Faith School students gathered outdoors"
+          width={1200}
+          height={900}
+          loading="lazy"
+          className="mb-8 aspect-[16/7] w-full rounded-2xl object-cover"
+        />
         {error ? (
           <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 p-4">
             {error}

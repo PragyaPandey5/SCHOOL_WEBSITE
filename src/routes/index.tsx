@@ -1,10 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { NoticeBoard } from "@/components/NoticeBoard";
 import { getAcademicSession } from "@/lib/utils";
 import { useSiteImage, useWebsiteContent } from "@/lib/publicSiteContent";
 import { absoluteSiteUrl, createSeoHead } from "@/lib/seo";
+import { slideshowPhotos } from "@/data/slideshowPhotos";
+import { socialLinks } from "@/lib/social";
 
 export const Route = createFileRoute("/")({
   head: () => {
@@ -70,7 +73,6 @@ function HomePage() {
     "home_intro",
     "Holy Faith School offers education from Nursery to Class VIII in Madli, Champawat. Explore our learning approach, school activities and admissions information.",
   );
-  const heroImage = useSiteImage("homepage_hero", "/images/home-hero.webp");
   const campusImage = useSiteImage("homepage_campus", "");
 
   return (
@@ -106,22 +108,15 @@ function HomePage() {
               latitude: "{{LAT}}",
               longitude: "{{LNG}}",
             },
-            sameAs: ["{{SOCIAL_LINKS}}"],
+            sameAs: [socialLinks.instagram, socialLinks.facebook],
           }),
         }}
       />
 
+      <SchoolPhotoCarousel />
+
       {/* Hero */}
       <section id="main-content" tabIndex={-1} className="relative border-b border-border/70">
-        <img
-          src={heroImage}
-          alt="Holy Faith School campus in Madli, Champawat"
-          width={1800}
-          height={1100}
-          fetchPriority="high"
-          className="absolute inset-0 h-full w-full object-cover object-center"
-        />
-        <div className="absolute inset-0 bg-[linear-gradient(135deg,_rgba(255,255,255,0.85)_0%,_rgba(0,0,0,0.25)_100%)]" />
         <div className="relative container-page grid items-center gap-12 py-16 md:py-24 lg:grid-cols-[1.1fr_0.9fr]">
           <div className="animate-fade-up">
             <span className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
@@ -326,5 +321,122 @@ function HomePage() {
 
       <SiteFooter />
     </div>
+  );
+}
+
+function SchoolPhotoCarousel() {
+  const [current, setCurrent] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(false);
+  const touchStart = useRef<number | null>(null);
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduceMotion(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    if (paused || reduceMotion || slideshowPhotos.length < 2) return;
+    const timer = window.setTimeout(() => {
+      setCurrent((index) => (index + 1) % slideshowPhotos.length);
+    }, 5000);
+    return () => window.clearTimeout(timer);
+  }, [current, paused, reduceMotion]);
+
+  const show = (index: number) => {
+    setCurrent((index + slideshowPhotos.length) % slideshowPhotos.length);
+  };
+
+  return (
+    <section
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Holy Faith School photo slideshow"
+      tabIndex={0}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "ArrowLeft") show(current - 1);
+        if (event.key === "ArrowRight") show(current + 1);
+      }}
+      onTouchStart={(event) => {
+        touchStart.current = event.touches[0]?.clientX ?? null;
+      }}
+      onTouchEnd={(event) => {
+        if (touchStart.current === null) return;
+        const end = event.changedTouches[0]?.clientX ?? touchStart.current;
+        const distance = end - touchStart.current;
+        if (Math.abs(distance) > 45) show(current + (distance < 0 ? 1 : -1));
+        touchStart.current = null;
+      }}
+      className="relative h-[55vh] min-h-[360px] w-full overflow-hidden bg-slate-900 md:h-[70vh]"
+    >
+      {slideshowPhotos.map((photo, index) => (
+        <img
+          key={photo.src}
+          src={photo.src}
+          alt={photo.alt}
+          width={1920}
+          height={1080}
+          fetchPriority={index === 0 ? "high" : undefined}
+          loading={index === 0 ? "eager" : "lazy"}
+          onError={(event) => {
+            event.currentTarget.style.display = "none";
+          }}
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
+            index === current ? "opacity-100" : "opacity-0"
+          } ${photo.src.includes("school-photo-03") ? "object-[center_72%]" : "object-center"}`}
+        />
+      ))}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
+      <div className="absolute inset-0 flex items-end justify-center pb-10 text-center text-white md:pb-14">
+        <div>
+          <h2 className="font-serif text-4xl font-bold drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] sm:text-5xl md:text-6xl">
+            Holy Faith School
+          </h2>
+          <p className="mt-2 text-sm font-semibold tracking-wide drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] sm:text-base">
+            Champawat, Uttarakhand
+          </p>
+        </div>
+      </div>
+      <button
+        type="button"
+        aria-label="Previous photo"
+        onClick={() => show(current - 1)}
+        className="absolute left-3 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-2xl text-slate-900 shadow"
+      >
+        ‹
+      </button>
+      <button
+        type="button"
+        aria-label="Next photo"
+        onClick={() => show(current + 1)}
+        className="absolute right-3 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-2xl text-slate-900 shadow"
+      >
+        ›
+      </button>
+      <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2">
+        {slideshowPhotos.map((photo, index) => (
+          <button
+            key={photo.src}
+            type="button"
+            aria-label={`Show photo ${index + 1}`}
+            aria-current={index === current ? "true" : undefined}
+            onClick={() => show(index)}
+            className={`size-2.5 rounded-full ${index === current ? "bg-white" : "bg-white/50"}`}
+          />
+        ))}
+      </div>
+      <p aria-live="polite" className="sr-only">
+        Photo {current + 1} of {slideshowPhotos.length}: {slideshowPhotos[current]?.alt}
+      </p>
+    </section>
   );
 }

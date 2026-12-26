@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useWebsiteContent } from "@/lib/publicSiteContent";
+import { SocialLinks } from "@/components/SocialLinks";
 
 export function SiteFooter() {
   const schoolName = "Holy Faith School";
@@ -10,26 +11,18 @@ export function SiteFooter() {
   const address = "Madli, Champawat, Uttarakhand, India";
   const phone = "+91 85340 17345";
   const email = useWebsiteContent("contact_email", "schoolholyfaith686@gmail.com");
-  const socialLinks = useWebsiteContent("social_links", "");
-  const links = socialLinks
-    .split(/\r?\n/)
-    .map((value) => {
-      try {
-        const url = new URL(value.trim());
-        return url.protocol === "https:" || url.protocol === "http:" ? url : null;
-      } catch {
-        return null;
-      }
-    })
-    .filter((url): url is URL => url !== null);
   return (
     <footer className="mt-24 border-t border-border bg-surface">
       <div className="container-page grid gap-12 py-16 md:grid-cols-3">
         <div>
           <div className="mb-4 flex items-center gap-3">
-            <div className="grid size-9 place-items-center rounded-full bg-primary font-serif text-sm font-bold text-primary-foreground">
-              HF
-            </div>
+            <img
+              src="/images/logo.jpeg"
+              alt="Holy Faith School logo"
+              width={36}
+              height={36}
+              className="size-9 rounded-full border border-border object-cover"
+            />
             <span className="font-serif text-xl font-semibold text-primary">{schoolName}</span>
           </div>
           <p className="max-w-[34ch] text-sm leading-relaxed text-muted-foreground">
@@ -129,21 +122,7 @@ export function SiteFooter() {
               </a>
             </li>
           </ul>
-          {links.length > 0 && (
-            <div className="mt-5 flex flex-wrap gap-3 text-sm text-muted-foreground">
-              {links.map((url) => (
-                <a
-                  key={url.href}
-                  href={url.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hover:text-primary"
-                >
-                  {url.hostname.replace(/^www\./, "")}
-                </a>
-              ))}
-            </div>
-          )}
+          <SocialLinks className="mt-5" />
         </div>
       </div>
       <div className="border-t border-border">

@@ -158,8 +158,8 @@ function AdmissionsPage() {
       <div className="container-page pt-6">
         <div className="grid gap-4 rounded-lg border border-secondary/30 bg-secondary/10 p-4 sm:grid-cols-[180px_1fr] sm:items-center">
           <img
-            src="/images/admissions-school-placeholder.svg"
-            alt="School photo placeholder for admissions at Holy Faith School"
+            src="/images/school-photo-02.webp"
+            alt="Holy Faith School campus building"
             width={720}
             height={480}
             loading="lazy"

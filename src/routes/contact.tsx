@@ -11,6 +11,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TurnstileWidget } from "@/components/TurnstileWidget";
 import { createSeoHead } from "@/lib/seo";
 import { contactSchema, type ContactForm } from "@/lib/form-schemas";
+import { SocialLinks } from "@/components/SocialLinks";
 
 export const Route = createFileRoute("/contact")({
   head: () =>
@@ -219,13 +220,17 @@ function ContactPage() {
       <section className="bg-surface-2 py-16">
         <div className="container-page">
           <img
-            src="/images/contact-school-placeholder.svg"
-            alt="School photo placeholder for Holy Faith School in Madli, Champawat"
+            src="/images/school-photo-01.webp"
+            alt="Holy Faith School students gathered for a dance competition"
             width={1600}
             height={700}
             loading="lazy"
             className="mb-6 aspect-[16/7] w-full rounded-2xl object-cover"
           />
+          <div className="mb-6">
+            <h2 className="mb-3 font-serif text-xl font-semibold">Follow Holy Faith School</h2>
+            <SocialLinks />
+          </div>
           <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
             {mapEmbedUrl.startsWith("https://") && !mapEmbedUrl.includes("{{") ? (
               <iframe

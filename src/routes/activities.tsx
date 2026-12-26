@@ -51,7 +51,7 @@ const pillars = [
 ];
 
 function ActivitiesPage() {
-  const defaultHero = "/images/activities-placeholder.svg";
+  const defaultHero = "/images/school-photo-01.webp";
   const activityPhoto = useSiteImage("activities_hero", defaultHero);
   const culturalPhoto = useSiteImage("cultural_events", "");
   const activitiesDescription = useWebsiteContent(

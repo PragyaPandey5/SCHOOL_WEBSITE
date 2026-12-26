@@ -1,7 +1,7 @@
 const DEFAULT_SITE_URL = import.meta.env.DEV
   ? "http://localhost:3000"
   : "https://holyfaithschool.example";
-const OG_IMAGE_PATH = "/images/og-image-placeholder.svg";
+const OG_IMAGE_PATH = "/images/logo.jpeg";
 
 export function getSiteUrl() {
   const configuredUrl = import.meta.env.VITE_SITE_URL;
