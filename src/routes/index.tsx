@@ -8,6 +8,7 @@ import { useSiteImage, useWebsiteContent } from "@/lib/publicSiteContent";
 import { absoluteSiteUrl, createSeoHead } from "@/lib/seo";
 import { slideshowPhotos } from "@/data/slideshowPhotos";
 import { socialLinks } from "@/lib/social";
+import { schoolLocation } from "@/lib/location";
 
 export const Route = createFileRoute("/")({
   head: () => {
@@ -105,8 +106,8 @@ function HomePage() {
             },
             geo: {
               "@type": "GeoCoordinates",
-              latitude: "{{LAT}}",
-              longitude: "{{LNG}}",
+              latitude: schoolLocation.latitude,
+              longitude: schoolLocation.longitude,
             },
             sameAs: [socialLinks.instagram, socialLinks.facebook],
           }),
@@ -230,8 +231,14 @@ function HomePage() {
 
         <aside className="rounded-[1.75rem] border border-border/70 bg-[linear-gradient(135deg,_rgba(255,255,255,1)_0%,_rgba(248,244,232,0.9)_100%)] p-6 shadow-[0_18px_48px_-24px_rgba(15,23,42,0.45)] md:col-span-5">
           <div className="flex items-center gap-4">
-            <div className="grid size-16 shrink-0 place-items-center rounded-full bg-primary/10 font-serif text-lg font-semibold text-primary ring-2 ring-primary/20">
-              HF
+            <div className="grid size-16 shrink-0 place-items-center rounded-full bg-white p-2 ring-2 ring-primary/20">
+              <img
+                src="/images/logo.jpeg"
+                alt="Holy Faith School logo"
+                width={64}
+                height={64}
+                className="h-full w-full object-contain"
+              />
             </div>
             <div>
               <p className="font-serif text-lg font-semibold text-foreground">{principalName}</p>

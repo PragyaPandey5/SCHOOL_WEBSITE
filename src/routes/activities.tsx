@@ -52,7 +52,6 @@ const pillars = [
 
 function ActivitiesPage() {
   const defaultHero = "/images/school-photo-01.webp";
-  const activityPhoto = useSiteImage("activities_hero", defaultHero);
   const culturalPhoto = useSiteImage("cultural_events", "");
   const activitiesDescription = useWebsiteContent(
     "activities_description",
@@ -65,7 +64,6 @@ function ActivitiesPage() {
         eyebrow="Beyond the classroom"
         title="Activities that bring out the best in every child."
         subtitle={activitiesDescription}
-        backgroundImage={activityPhoto}
       />
 
       <section className="container-page py-16">

@@ -184,6 +184,7 @@ export type Database = {
       };
       staff: {
         Row: {
+          category: string;
           created_at: string;
           designation: string;
           id: string;
@@ -194,6 +195,7 @@ export type Database = {
           sort_order: number;
         };
         Insert: {
+          category?: string;
           created_at?: string;
           designation: string;
           id?: string;
@@ -204,6 +206,7 @@ export type Database = {
           sort_order?: number;
         };
         Update: {
+          category?: string;
           created_at?: string;
           designation?: string;
           id?: string;

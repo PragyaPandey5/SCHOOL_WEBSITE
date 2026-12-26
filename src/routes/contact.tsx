@@ -12,6 +12,7 @@ import { TurnstileWidget } from "@/components/TurnstileWidget";
 import { createSeoHead } from "@/lib/seo";
 import { contactSchema, type ContactForm } from "@/lib/form-schemas";
 import { SocialLinks } from "@/components/SocialLinks";
+import { schoolLocation } from "@/lib/location";
 
 export const Route = createFileRoute("/contact")({
   head: () =>
@@ -32,7 +33,7 @@ function ContactPage() {
   const schoolPhone = "+91 85340 17345";
   const schoolEmail = "schoolholyfaith686@gmail.com";
   const schoolAddress = "Madli, Champawat, Uttarakhand, India";
-  const mapEmbedUrl = "{{EXACT_GOOGLE_MAPS_EMBED_URL}}";
+  const mapEmbedUrl = schoolLocation.embedUrl;
   const {
     register,
     handleSubmit,
@@ -232,19 +233,23 @@ function ContactPage() {
             <SocialLinks />
           </div>
           <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
-            {mapEmbedUrl.startsWith("https://") && !mapEmbedUrl.includes("{{") ? (
-              <iframe
-                title="Holy Faith School location, Champawat"
-                src={mapEmbedUrl}
-                className="h-[420px] w-full"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-              />
-            ) : (
-              <p className="grid h-[420px] place-items-center px-6 text-center text-sm text-muted-foreground">
-                School map will appear here after the location embed URL is configured.
-              </p>
-            )}
+            <iframe
+              title="Map showing Holy Faith School location in Champawat"
+              src={mapEmbedUrl}
+              className="h-[420px] w-full"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+            <div className="p-4">
+              <a
+                href={schoolLocation.directionsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex rounded-md bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground"
+              >
+                Get directions / Open in Google Maps
+              </a>
+            </div>
           </div>
         </div>
       </section>
@@ -269,6 +274,10 @@ function ContactPage() {
           border-color: var(--color-primary);
           box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-primary) 18%, transparent);
         }
+        .form-input::placeholder {
+          color: #64748b;
+          opacity: 1;
+        }
       `}</style>
     </div>
   );
@@ -276,12 +285,12 @@ function ContactPage() {
 
 function Card({ icon, title, children }: { icon: string; title: string; children: ReactNode }) {
   return (
-    <div className="rounded-[1.5rem] border border-border/70 bg-white/80 p-6 shadow-[0_16px_44px_-24px_rgba(15,23,42,0.25)] backdrop-blur">
+    <div className="rounded-[1.5rem] border border-border/70 bg-surface p-6 text-foreground shadow-[0_16px_44px_-24px_rgba(15,23,42,0.25)]">
       <div className="grid size-12 place-items-center rounded-xl bg-primary/10 text-2xl">
         {icon}
       </div>
       <h3 className="mt-5 font-serif text-lg font-semibold">{title}</h3>
-      <div className="mt-2 text-sm leading-relaxed text-muted-foreground">{children}</div>
+      <div className="mt-2 text-sm leading-relaxed text-foreground/80">{children}</div>
     </div>
   );
 }
@@ -299,7 +308,7 @@ function Field({
 }) {
   return (
     <label className={`block ${className ?? ""}`}>
-      <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-foreground/80">
+      <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-foreground">
         {label}
       </span>
       {children}

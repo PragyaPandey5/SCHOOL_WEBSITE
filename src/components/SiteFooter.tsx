@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useWebsiteContent } from "@/lib/publicSiteContent";
 import { SocialLinks } from "@/components/SocialLinks";
+import { schoolLocation } from "@/lib/location";
 
 export function SiteFooter() {
   const schoolName = "Holy Faith School";
@@ -103,7 +104,14 @@ export function SiteFooter() {
               <span className="block text-[10px] font-semibold uppercase tracking-widest text-foreground/60">
                 Address
               </span>
-              {address}
+              <a
+                href={schoolLocation.directionsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-primary"
+              >
+                {address}
+              </a>
             </li>
             <li>
               <span className="block text-[10px] font-semibold uppercase tracking-widest text-foreground/60">

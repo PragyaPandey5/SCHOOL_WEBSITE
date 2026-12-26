@@ -42,7 +42,16 @@ function FacultyPage() {
             );
           setError("The faculty directory is temporarily unavailable.");
         } else {
-          setStaff(data ?? []);
+          const categoryRank = (category: string | null) =>
+            category === "manager" ? 0 : category === "principal" ? 1 : 2;
+          setStaff(
+            [...(data ?? [])].sort(
+              (a, b) =>
+                categoryRank(a.category) - categoryRank(b.category) ||
+                (a.sort_order ?? 0) - (b.sort_order ?? 0) ||
+                a.name.localeCompare(b.name),
+            ),
+          );
         }
         setLoading(false);
       })
@@ -90,23 +99,36 @@ function FacultyPage() {
               const photoUrl = member.photo_path
                 ? supabase.storage.from("school-media").getPublicUrl(member.photo_path).data
                     .publicUrl
-                : "/images/school-photo-04.webp";
+                : null;
+              const initials = member.name
+                .split(/\s+/)
+                .slice(0, 2)
+                .map((part) => part[0])
+                .join("")
+                .toUpperCase();
               return (
                 <article
                   key={member.id}
                   className="overflow-hidden rounded-xl border border-border bg-surface"
                 >
-                  <img
-                    src={photoUrl}
-                    alt={`Portrait of ${member.name}, ${member.designation} at Holy Faith School`}
-                    width={800}
-                    height={1000}
-                    loading="lazy"
-                    onError={(event) => {
-                      event.currentTarget.src = "/images/school-photo-04.webp";
-                    }}
-                    className="aspect-[4/3] w-full object-cover"
-                  />
+                  {photoUrl ? (
+                    <img
+                      src={photoUrl}
+                      alt={`Portrait of ${member.name}, ${member.designation} at Holy Faith School`}
+                      width={800}
+                      height={1000}
+                      loading="lazy"
+                      className="aspect-[4/3] w-full object-cover"
+                    />
+                  ) : (
+                    <div
+                      role="img"
+                      aria-label={`${member.name} initials`}
+                      className="grid aspect-[4/3] w-full place-items-center bg-primary/10 font-serif text-4xl font-semibold text-primary"
+                    >
+                      {initials}
+                    </div>
+                  )}
                   <div className="p-5">
                     <h2 className="font-serif text-xl font-semibold">{member.name}</h2>
                     <p className="mt-1 text-sm font-medium text-primary">{member.designation}</p>

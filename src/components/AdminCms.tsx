@@ -127,6 +127,30 @@ async function uploadMedia(file: File, folder: string): Promise<string> {
   return path;
 }
 
+async function resizeFacultyPhoto(file: File): Promise<File> {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1200 / bitmap.width);
+  const width = Math.round(bitmap.width * scale);
+  const height = Math.round(bitmap.height * scale);
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Image preview could not be prepared.");
+  context.drawImage(bitmap, 0, 0, width, height);
+  bitmap.close();
+  const blob = await new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob(
+      (result) => (result ? resolve(result) : reject(new Error("Image could not be prepared."))),
+      "image/webp",
+      0.82,
+    );
+  });
+  return new File([blob], `${file.name.replace(/\.[^.]+$/, "") || "photo"}.webp`, {
+    type: "image/webp",
+  });
+}
+
 export function AdminCms() {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<Tab>("enquiries");
@@ -141,6 +165,10 @@ export function AdminCms() {
   const [noticeEdit, setNoticeEdit] = useState<Notice | null>(null);
   const [galleryEdit, setGalleryEdit] = useState<GalleryImage | null>(null);
   const [facultyEdit, setFacultyEdit] = useState<StaffMember | null>(null);
+  const [facultyCategory, setFacultyCategory] = useState("staff");
+  const [facultyPhoto, setFacultyPhoto] = useState<File | null>(null);
+  const [facultyPhotoPreview, setFacultyPhotoPreview] = useState<string | null>(null);
+  const [facultyRemovePhoto, setFacultyRemovePhoto] = useState(false);
   const [eventEdit, setEventEdit] = useState<SchoolEvent | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -302,33 +330,47 @@ export function AdminCms() {
     const id = String(form.get("id") ?? "");
     const name = String(form.get("name") ?? "").trim();
     const designation = String(form.get("designation") ?? "").trim();
-    const qualification = String(form.get("qualification") ?? "").trim();
+    const category = facultyCategory;
     const sortOrder = Number(form.get("sort_order") ?? 0);
     const isPublished = form.get("is_published") === "on";
-    const file = form.get("photo");
     if (!name || !designation) {
       toast.error("Enter the staff member's name and designation.");
       return;
     }
+    if (
+      (category === "manager" || category === "principal") &&
+      !facultyPhoto &&
+      (facultyRemovePhoto || !facultyEdit?.photo_path)
+    ) {
+      toast.error("A photo is required for Manager or Principal profiles.");
+      return;
+    }
     try {
-      const photoPath =
-        file instanceof File && file.size > 0 ? await uploadMedia(file, "faculty") : undefined;
+      const photoPath = facultyPhoto
+        ? await uploadMedia(await resizeFacultyPhoto(facultyPhoto), "faculty")
+        : facultyRemovePhoto
+          ? null
+          : undefined;
       const values = {
         name,
         designation,
-        qualification,
+        category,
         sort_order: sortOrder,
         is_published: isPublished,
       };
       const result = id
         ? await supabase
             .from("staff")
-            .update(photoPath ? { ...values, photo_path: photoPath } : values)
+            .update(photoPath !== undefined ? { ...values, photo_path: photoPath } : values)
             .eq("id", id)
         : await supabase.from("staff").insert({ ...values, photo_path: photoPath ?? null });
       if (result.error) throw result.error;
       formElement.reset();
       setFacultyEdit(null);
+      setFacultyCategory("staff");
+      setFacultyPhoto(null);
+      setFacultyPhotoPreview(null);
+      setFacultyRemovePhoto(false);
       toast.success(id ? "Faculty profile updated." : "Faculty profile added.");
       await load();
     } catch (saveError) {
@@ -1120,23 +1162,70 @@ export function AdminCms() {
                     />
                   </label>
                   <label className="block text-sm font-medium">
-                    Qualification
-                    <input
-                      name="qualification"
-                      maxLength={240}
-                      defaultValue={facultyEdit?.qualification ?? ""}
+                    Category
+                    <select
+                      name="category"
+                      value={facultyCategory}
+                      onChange={(event) => setFacultyCategory(event.target.value)}
                       className={`${inputClass} mt-1`}
-                    />
+                    >
+                      <option value="manager">Manager</option>
+                      <option value="principal">Principal</option>
+                      <option value="staff">Teacher / Staff</option>
+                    </select>
                   </label>
-                  <label className="block text-sm font-medium">
-                    Portrait
+                  <div className="space-y-2 text-sm font-medium">
+                    <span>Photo</span>
+                    {(facultyPhotoPreview || (!facultyRemovePhoto && facultyEdit?.photo_path)) && (
+                      <img
+                        src={facultyPhotoPreview ?? publicImageUrl(facultyEdit?.photo_path ?? null)}
+                        alt="Selected staff photo preview"
+                        width={160}
+                        height={160}
+                        className="size-40 rounded-lg border border-border bg-white object-contain p-2"
+                      />
+                    )}
                     <input
                       name="photo"
                       type="file"
                       accept="image/avif,image/jpeg,image/png,image/webp"
                       className={`${inputClass} mt-1`}
+                      onChange={(event) => {
+                        const file = event.target.files?.[0] ?? null;
+                        setFacultyPhoto(file);
+                        setFacultyRemovePhoto(false);
+                        setFacultyPhotoPreview(file ? URL.createObjectURL(file) : null);
+                      }}
                     />
-                  </label>
+                    <div className="flex gap-3">
+                      {facultyEdit?.photo_path && (
+                        <button
+                          type="button"
+                          className="text-sm underline"
+                          onClick={() => {
+                            setFacultyPhoto(null);
+                            setFacultyPhotoPreview(null);
+                            setFacultyRemovePhoto(true);
+                          }}
+                        >
+                          Remove
+                        </button>
+                      )}
+                      {facultyPhotoPreview && (
+                        <button
+                          type="button"
+                          className="text-sm underline"
+                          onClick={() => {
+                            document
+                              .querySelector<HTMLInputElement>('input[name="photo"]')
+                              ?.click();
+                          }}
+                        >
+                          Replace
+                        </button>
+                      )}
+                    </div>
+                  </div>
                   <label className="block text-sm font-medium">
                     Display order
                     <input
@@ -1152,7 +1241,7 @@ export function AdminCms() {
                       name="is_published"
                       defaultChecked={facultyEdit?.is_published ?? false}
                     />{" "}
-                    Publish publicly
+                    Show on website
                   </label>
                   <div className="flex gap-2">
                     <button className="min-h-11 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
@@ -1162,7 +1251,13 @@ export function AdminCms() {
                       <button
                         type="button"
                         className="min-h-11 rounded-md border border-border px-4 py-2"
-                        onClick={() => setFacultyEdit(null)}
+                        onClick={() => {
+                          setFacultyEdit(null);
+                          setFacultyCategory("staff");
+                          setFacultyPhoto(null);
+                          setFacultyPhotoPreview(null);
+                          setFacultyRemovePhoto(false);
+                        }}
                       >
                         Cancel
                       </button>
@@ -1188,8 +1283,7 @@ export function AdminCms() {
                         <div className="min-w-0 flex-1">
                           <h3 className="font-semibold">{person.name}</h3>
                           <p className="text-sm text-muted-foreground">
-                            {person.designation} ·{" "}
-                            {person.qualification || "Qualification not provided"}
+                            {person.designation} · {person.category}
                           </p>
                           <p className="text-xs text-muted-foreground">
                             {person.is_published ? "Published" : "Draft"}
@@ -1199,7 +1293,13 @@ export function AdminCms() {
                           <button
                             type="button"
                             className="text-sm underline"
-                            onClick={() => setFacultyEdit(person)}
+                            onClick={() => {
+                              setFacultyEdit(person);
+                              setFacultyCategory(person.category ?? "staff");
+                              setFacultyPhoto(null);
+                              setFacultyPhotoPreview(null);
+                              setFacultyRemovePhoto(false);
+                            }}
                           >
                             Edit
                           </button>
