@@ -117,6 +117,18 @@ function HomePage() {
 
       {/* Hero */}
       <section id="main-content" tabIndex={-1} className="relative border-b border-border/70">
+        <img
+          src="/images/school-photo-04.webp"
+          alt=""
+          width={1080}
+          height={1352}
+          loading="lazy"
+          onError={(event) => {
+            event.currentTarget.style.display = "none";
+          }}
+          className="absolute inset-0 h-full w-full object-cover object-[center_35%]"
+        />
+        <div className="absolute inset-0 bg-white/65" />
         <div className="relative container-page grid items-center gap-12 py-16 md:py-24 lg:grid-cols-[1.1fr_0.9fr]">
           <div className="animate-fade-up">
             <span className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
