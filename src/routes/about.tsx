@@ -21,8 +21,11 @@ function AboutPage() {
     "about_history",
     "Holy Faith School serves families in Madli, Champawat, with a commitment to learning and the development of every student.",
   );
-  const principalMessage = useWebsiteContent("principal_message", "{{PRINCIPAL_MESSAGE}}");
-  const principalName = useWebsiteContent("principal_name", "{{PRINCIPAL_NAME}}");
+  const principalMessage = useWebsiteContent(
+    "principal_message",
+    "Dear students, believe in your abilities, work with discipline and kindness, and never stop learning. Every small step you take with honesty and courage can lead to a bright future.",
+  );
+  const principalName = useWebsiteContent("principal_name", "Mrs Renu Binwal");
   const schoolMission = useWebsiteContent(
     "school_mission",
     "To provide an education that strengthens academic ability, builds strong moral character, and nurtures curiosity, creativity and confidence.",
@@ -96,11 +99,11 @@ function AboutPage() {
         <dl className="mt-5 grid gap-4 rounded-xl border border-border bg-surface p-6 sm:grid-cols-2">
           <div>
             <dt className="text-sm font-semibold">Year established</dt>
-            <dd className="mt-1 text-sm text-muted-foreground">{"{{YEAR_ESTABLISHED}}"}</dd>
+            <dd className="mt-1 text-sm text-muted-foreground">2018</dd>
           </div>
           <div>
             <dt className="text-sm font-semibold">Affiliation board</dt>
-            <dd className="mt-1 text-sm text-muted-foreground">{"{{AFFILIATION_BOARD}}"}</dd>
+            <dd className="mt-1 text-sm text-muted-foreground">CBSE</dd>
           </div>
           <div>
             <dt className="text-sm font-semibold">UDISE code</dt>

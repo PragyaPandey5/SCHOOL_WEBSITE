@@ -105,11 +105,11 @@ function InfrastructurePage() {
       <section className="container-page pb-16">
         <h2 className="mb-5 font-serif text-2xl font-semibold">Our campus and learning spaces</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <ManagedPhoto slot="school_building" title="School building and campus" />
-          <ManagedPhoto slot="classrooms" title="Classrooms" />
-          <ManagedPhoto slot="science_laboratory" title="Science laboratory" />
-          <ManagedPhoto slot="school_library" title="School library" />
-          <ManagedPhoto slot="sports_playground" title="Sports and playground" />
+          <ManagedPhoto slot="school_building" title="School building and campus" hidePlaceholder />
+          <ManagedPhoto slot="classrooms" title="Classrooms" hidePlaceholder />
+          <ManagedPhoto slot="science_laboratory" title="Science laboratory" hidePlaceholder />
+          <ManagedPhoto slot="school_library" title="School library" hidePlaceholder />
+          <ManagedPhoto slot="sports_playground" title="Sports and playground" hidePlaceholder />
         </div>
       </section>
 
@@ -147,7 +147,9 @@ function InfrastructurePage() {
 
 function FacilityImage({ slot, label }: { slot: string | null; label: string }) {
   const image = useSiteImage(slot ?? "", "");
-  return image ? (
+  if (!image) return null;
+
+  return (
     <img
       src={image}
       alt={`${label} — Holy Faith School`}
@@ -156,9 +158,5 @@ function FacilityImage({ slot, label }: { slot: string | null; label: string }) 
       }}
       className="mb-4 aspect-[16/9] w-full rounded-lg bg-[#f7f1e5] object-cover"
     />
-  ) : (
-    <div className="mb-4 grid aspect-[16/9] place-items-center rounded-lg border border-dashed border-[#d7c7b1] bg-[#f7f1e5] text-center text-xs text-[#766453]">
-      Authentic {label.toLowerCase()} photo can be added in the owner dashboard
-    </div>
   );
 }

@@ -17,8 +17,10 @@ Production website for Holy Faith School, Madli, Champawat, Uttarakhand. It uses
 | `VITE_SUPABASE_URL`             | Browser                              | Supabase project URL                                                         |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Browser                              | Public Supabase publishable key                                              |
 | `VITE_SUPABASE_ANON_KEY`        | Browser                              | Legacy fallback if the publishable key is not available                      |
+| `VITE_SUPABASE_PROJECT_ID`      | Browser/build                        | Supabase project reference ID                                                |
 | `SUPABASE_URL`                  | Server and Edge Functions            | Supabase project URL                                                         |
 | `SUPABASE_PUBLISHABLE_KEY`      | Cloudflare server                    | Public key used to validate Supabase sessions                                |
+| `SUPABASE_PROJECT_ID`           | Server and Edge Functions            | Supabase project reference ID                                                |
 | `SUPABASE_SERVICE_ROLE_KEY`     | Cloudflare server and Edge Functions | Server-only key for privileged database inserts; never expose or commit it   |
 | `VITE_SITE_URL`                 | Build                                | Public canonical site origin, for example `https://your-school-domain.in`    |
 | `VITE_GA_ID`                    | Browser                              | Optional Google Analytics measurement ID; analytics is not loaded when unset |
@@ -31,7 +33,7 @@ The complete variable-name list is in `.env.example`. The checked-in `robots.txt
 
 ## First-time database setup
 
-1. In the Supabase Dashboard, open **SQL Editor**, paste the complete contents of [`supabase/all-migrations-for-sql-editor.sql`](./supabase/all-migrations-for-sql-editor.sql), and run it. It applies the migrations in order and may be re-run safely. Do not apply [`supabase/final-step-revoke-anon.sql`](./supabase/final-step-revoke-anon.sql) yet.
+1. For project `pobezxdjtgoqpxfxodsj`, open **SQL Editor** in that Supabase project, paste the complete contents of [`supabase/all-migrations-for-sql-editor.sql`](./supabase/all-migrations-for-sql-editor.sql), and run it. It applies the migrations in order and may be re-run safely. Do not apply [`supabase/final-step-revoke-anon.sql`](./supabase/final-step-revoke-anon.sql) yet.
 2. In **Authentication → Users**, create the first staff account. Disable public sign-ups in **Authentication → Settings**; `supabase/config.toml` only controls local Supabase CLI use.
 3. Copy the staff user's UUID and grant admin access in SQL Editor:
    ```sql

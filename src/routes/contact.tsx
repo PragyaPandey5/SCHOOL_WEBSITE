@@ -16,7 +16,7 @@ export const Route = createFileRoute("/contact")({
   head: () =>
     createSeoHead(
       "Contact | Holy Faith School Champawat",
-      "Contact Holy Faith School in Madli, Champawat, Uttarakhand for admission and general enquiries. Call +91 85340 17334 or email schoolholyfaith686@gmail.com.",
+      "Contact Holy Faith School in Madli, Champawat, Uttarakhand for admission and general enquiries. Call +91 85340 17345 or email schoolholyfaith686@gmail.com.",
       "/contact",
     ),
   component: ContactPage,
@@ -28,7 +28,7 @@ function ContactPage() {
   const [submissionNotice, setSubmissionNotice] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
   const [turnstileReset, setTurnstileReset] = useState(0);
-  const schoolPhone = "+91 85340 17334";
+  const schoolPhone = "+91 85340 17345";
   const schoolEmail = "schoolholyfaith686@gmail.com";
   const schoolAddress = "Madli, Champawat, Uttarakhand, India";
   const mapEmbedUrl = "{{EXACT_GOOGLE_MAPS_EMBED_URL}}";
@@ -201,7 +201,7 @@ function ContactPage() {
               <span className="mt-6 inline-flex text-sm font-semibold">Open mail app →</span>
             </a>
             <a
-              href="tel:+918534017334"
+              href="tel:+918534017345"
               className="rounded-[1.5rem] border border-border bg-surface p-8 transition hover:-translate-y-0.5 hover:bg-surface-2"
             >
               <h3 className="font-serif text-2xl font-semibold">Call the school</h3>

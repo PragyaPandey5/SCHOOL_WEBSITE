@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { generateId } from "@/lib/generateId";
 import type { Tables } from "@/integrations/supabase/types";
 
 type Album = Tables<"gallery_albums">;
@@ -172,11 +173,12 @@ function GalleryManagementPage() {
     let uploadedCount = 0;
     try {
       for (const file of files) {
-        const path = `${selectedAlbum}/${crypto.randomUUID()}-${safeFileName(file.name)}`;
+        const path = `${selectedAlbum}/${generateId()}-${safeFileName(file.name)}`;
         const { error: storageError } = await supabase.storage
           .from("site-image-drafts")
           .upload(path, file, { contentType: file.type, upsert: false });
-        if (storageError) throw storageError;
+        if (storageError)
+          throw new Error(`Supabase Storage upload failed: ${storageError.message}`);
 
         const { data: signed, error: signedError } = await supabase.storage
           .from("site-image-drafts")
@@ -244,11 +246,12 @@ function GalleryManagementPage() {
               .from("site-image-drafts")
               .download(draftPath);
             if (downloadError) throw downloadError;
-            const path = `gallery/${album.id}/${crypto.randomUUID()}-${safeFileName(photo.title)}`;
+            const path = `gallery/${album.id}/${generateId()}-${safeFileName(photo.title)}`;
             const { error: uploadError } = await supabase.storage
               .from("site-images")
               .upload(path, file, { contentType: file.type, upsert: false });
-            if (uploadError) throw uploadError;
+            if (uploadError)
+              throw new Error(`Supabase Storage upload failed: ${uploadError.message}`);
             const { data: publicUrlResult } = supabase.storage
               .from("site-images")
               .getPublicUrl(path);
@@ -301,11 +304,12 @@ function GalleryManagementPage() {
               .from("site-images")
               .download(photo.storage_path);
             if (downloadError) throw downloadError;
-            privatePath = `${album.id}/${crypto.randomUUID()}-${safeFileName(photo.title)}`;
+            privatePath = `${album.id}/${generateId()}-${safeFileName(photo.title)}`;
             const { error: uploadError } = await supabase.storage
               .from("site-image-drafts")
               .upload(privatePath, file, { contentType: file.type, upsert: false });
-            if (uploadError) throw uploadError;
+            if (uploadError)
+              throw new Error(`Supabase Storage upload failed: ${uploadError.message}`);
           }
           const { data: signed, error: signedError } = await supabase.storage
             .from("site-image-drafts")
@@ -435,13 +439,15 @@ function GalleryManagementPage() {
         const { error: storageError } = await supabase.storage
           .from("site-image-drafts")
           .remove(privatePaths);
-        if (storageError) throw storageError;
+        if (storageError)
+          throw new Error(`Supabase Storage operation failed: ${storageError.message}`);
       }
       if (publicPaths.length) {
         const { error: storageError } = await supabase.storage
           .from("site-images")
           .remove(publicPaths);
-        if (storageError) throw storageError;
+        if (storageError)
+          throw new Error(`Supabase Storage operation failed: ${storageError.message}`);
       }
       if (selectedAlbum === album.id) setSelectedAlbum("");
       setMessage("Album deleted.");
@@ -499,12 +505,12 @@ function GalleryManagementPage() {
     }
     setBusy(true);
     setError(null);
-    const draftPath = `${photo.album_id ?? "gallery"}/${crypto.randomUUID()}-${safeFileName(file.name)}`;
+    const draftPath = `${photo.album_id ?? "gallery"}/${generateId()}-${safeFileName(file.name)}`;
     try {
       const { error: uploadError } = await supabase.storage
         .from("site-image-drafts")
         .upload(draftPath, file, { contentType: file.type, upsert: false });
-      if (uploadError) throw uploadError;
+      if (uploadError) throw new Error(`Supabase Storage upload failed: ${uploadError.message}`);
       const { data: signed, error: signedError } = await supabase.storage
         .from("site-image-drafts")
         .createSignedUrl(draftPath, 60 * 60);

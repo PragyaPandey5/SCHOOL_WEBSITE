@@ -61,8 +61,8 @@ function FeesPage() {
         </div>
         <p className="mt-5 text-sm text-muted-foreground">
           For the confirmed fee schedule, please call{" "}
-          <a className="font-semibold text-primary underline" href="tel:+918534017334">
-            +91 85340 17334
+          <a className="font-semibold text-primary underline" href="tel:+918534017345">
+            +91 85340 17345
           </a>{" "}
           during office hours (Monday–Saturday, 9 AM–3 PM).
         </p>

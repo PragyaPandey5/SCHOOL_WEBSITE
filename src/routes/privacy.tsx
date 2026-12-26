@@ -54,7 +54,7 @@ function PrivacyPage() {
           To request a correction or deletion, or to ask how your information is handled, contact
           the school at{" "}
           <a href="mailto:schoolholyfaith686@gmail.com">schoolholyfaith686@gmail.com</a> or call +91
-          85340 17334 during office hours.
+          85340 17345 during office hours.
         </p>
         <p>Policy updated: {"{{PRIVACY_POLICY_DATE}}"}</p>
       </main>

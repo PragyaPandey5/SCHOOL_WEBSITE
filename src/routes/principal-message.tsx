@@ -16,8 +16,11 @@ export const Route = createFileRoute("/principal-message")({
 });
 
 function PrincipalMessagePage() {
-  const message = useWebsiteContent("principal_message", "{{PRINCIPAL_MESSAGE}}");
-  const principalName = useWebsiteContent("principal_name", "{{PRINCIPAL_NAME}}");
+  const message = useWebsiteContent(
+    "principal_message",
+    "Dear students, believe in your abilities, work with discipline and kindness, and never stop learning. Every small step you take with honesty and courage can lead to a bright future.",
+  );
+  const principalName = useWebsiteContent("principal_name", "Mrs Renu Binwal");
 
   return (
     <div className="min-h-screen bg-background">

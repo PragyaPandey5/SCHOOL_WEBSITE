@@ -8,7 +8,7 @@ export function SiteFooter() {
     "Nurturing young minds in Madli, Champawat. Quality K–8 education in a disciplined, joyful environment.",
   );
   const address = "Madli, Champawat, Uttarakhand, India";
-  const phone = "+91 85340 17334";
+  const phone = "+91 85340 17345";
   const email = useWebsiteContent("contact_email", "schoolholyfaith686@gmail.com");
   const socialLinks = useWebsiteContent("social_links", "");
   const links = socialLinks

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useSiteImage } from "@/lib/publicSiteContent";
 
 const placeholderBySlot: Record<string, string> = {
-  about_school: "/images/about-school-placeholder.svg",
+  about_school: "/images/about-story.webp",
   teachers_faculty: "/images/faculty-placeholder.svg",
   academic_classroom: "/images/academics-classroom-placeholder.svg",
   cultural_events: "/images/activities-placeholder.svg",
@@ -19,16 +19,19 @@ export function ManagedPhoto({
   slot,
   title,
   className = "",
+  hidePlaceholder = false,
 }: {
   slot: string;
   title: string;
   className?: string;
+  hidePlaceholder?: boolean;
 }) {
   const image = useSiteImage(slot, "");
   const [failed, setFailed] = useState(false);
   const placeholder = placeholderBySlot[slot] ?? "/images/school-photo-placeholder.svg";
 
   if (!image || failed) {
+    if (hidePlaceholder) return null;
     return (
       <img
         src={placeholder}

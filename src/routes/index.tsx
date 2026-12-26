@@ -61,14 +61,17 @@ function HomePage() {
     "home_heading",
     "Nurturing young minds in the heart of Champawat.",
   );
-  const principalName = useWebsiteContent("principal_name", "{{PRINCIPAL_NAME}}");
-  const principalMessage = useWebsiteContent("principal_message", "{{PRINCIPAL_MESSAGE}}");
+  const principalName = useWebsiteContent("principal_name", "Mrs Renu Binwal");
+  const principalMessage = useWebsiteContent(
+    "principal_message",
+    "Dear students, believe in your abilities, work with discipline and kindness, and never stop learning. Every small step you take with honesty and courage can lead to a bright future.",
+  );
   const homeIntro = useWebsiteContent(
     "home_intro",
     "Holy Faith School offers education from Nursery to Class VIII in Madli, Champawat. Explore our learning approach, school activities and admissions information.",
   );
-  const heroImage = useSiteImage("homepage_hero", "/images/hero-school-campus-placeholder.svg");
-  const campusImage = useSiteImage("homepage_campus", "/images/infrastructure-placeholder.svg");
+  const heroImage = useSiteImage("homepage_hero", "/images/home-hero.webp");
+  const campusImage = useSiteImage("homepage_campus", "");
 
   return (
     <div className="min-h-screen bg-background">
@@ -87,7 +90,7 @@ function HomePage() {
               streetAddress: "Madli",
               addressLocality: "Champawat",
             },
-            telephone: "+91 85340 17334",
+            telephone: "+91 85340 17345",
             email: "schoolholyfaith686@gmail.com",
             url: absoluteSiteUrl("/"),
             logo: absoluteSiteUrl("/images/logo.jpeg"),
@@ -171,17 +174,19 @@ function HomePage() {
           <div className="hidden lg:block lg:justify-self-end">
             <div className="overflow-hidden rounded-[2rem] border border-white/30 bg-white/10 p-3 shadow-[0_24px_90px_-32px_rgba(15,23,42,0.15)] backdrop-blur">
               <div className="overflow-hidden rounded-[1.5rem] border border-border/40 bg-white/20">
-                <img
-                  src={campusImage}
-                  alt="Holy Faith School campus view"
-                  width={800}
-                  height={1000}
-                  loading="lazy"
-                  onError={(event) => {
-                    event.currentTarget.src = "/images/infrastructure-placeholder.svg";
-                  }}
-                  className="aspect-[4/5] h-full w-full object-cover opacity-90"
-                />
+                {campusImage ? (
+                  <img
+                    src={campusImage}
+                    alt="Holy Faith School campus view"
+                    width={800}
+                    height={1000}
+                    loading="lazy"
+                    onError={(event) => {
+                      event.currentTarget.style.display = "none";
+                    }}
+                    className="aspect-[4/5] h-full w-full object-cover opacity-90"
+                  />
+                ) : null}
               </div>
             </div>
           </div>

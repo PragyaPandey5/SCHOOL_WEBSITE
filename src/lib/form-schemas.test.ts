@@ -8,7 +8,7 @@ describe("public form schemas", () => {
         studentName: "Aarav Sharma",
         parentName: "Anjali Sharma",
         grade: "Class I",
-        phone: "85340 17334",
+        phone: "85340 17345",
         email: "parent@example.com",
         website: "",
       }).success,
@@ -17,7 +17,7 @@ describe("public form schemas", () => {
     expect(
       contactSchema.safeParse({
         name: "Anjali Sharma",
-        phone: "+91 85340 17334",
+        phone: "+91 85340 17345",
         email: "parent@example.com",
         message: "Please share school information.",
         website: "",
@@ -31,7 +31,7 @@ describe("public form schemas", () => {
         studentName: "Aarav Sharma",
         parentName: "Anjali Sharma",
         grade: "Class I",
-        phone: "85340 17334",
+        phone: "85340 17345",
         email: "not-an-email",
         website: "",
       }).success,
@@ -40,7 +40,7 @@ describe("public form schemas", () => {
     expect(
       contactSchema.safeParse({
         name: "Anjali Sharma",
-        phone: "+91 85340 17334",
+        phone: "+91 85340 17345",
         email: "parent@example.com",
         website: "filled by bot",
       }).success,

@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { generateId } from "@/lib/generateId";
 import type { Tables } from "@/integrations/supabase/types";
 
 export type SiteImage = Tables<"site_images">;
@@ -112,7 +113,7 @@ export async function uploadImageForSlot(
     .maybeSingle();
   if (previousError) return { success: false, error: previousError.message };
 
-  const storagePath = `${slotKey}/${crypto.randomUUID()}-${safeFileName(file.name)}`;
+  const storagePath = `${slotKey}/${generateId()}-${safeFileName(file.name)}`;
   const { error: uploadError } = await supabase.storage
     .from(DRAFT_BUCKET)
     .upload(storagePath, file, {
@@ -120,7 +121,8 @@ export async function uploadImageForSlot(
       contentType: file.type,
       upsert: false,
     });
-  if (uploadError) return { success: false, error: uploadError.message };
+  if (uploadError)
+    return { success: false, error: `Supabase Storage upload failed: ${uploadError.message}` };
 
   const { data: signed, error: signedError } = await supabase.storage
     .from(DRAFT_BUCKET)
@@ -210,11 +212,11 @@ export async function setImagePublished(slotKey: string, publish: boolean): Prom
         .from(DRAFT_BUCKET)
         .download(draft.storage_path);
       if (downloadError) throw downloadError;
-      publicPath = `${slotKey}/${crypto.randomUUID()}-${safeFileName(draft.file_name ?? "photo")}`;
+      publicPath = `${slotKey}/${generateId()}-${safeFileName(draft.file_name ?? "photo")}`;
       const { error: uploadError } = await supabase.storage
         .from(PUBLIC_BUCKET)
         .upload(publicPath, file, { contentType: file.type, upsert: false });
-      if (uploadError) throw uploadError;
+      if (uploadError) throw new Error(`Supabase Storage upload failed: ${uploadError.message}`);
       publicUrl = supabase.storage.from(PUBLIC_BUCKET).getPublicUrl(publicPath).data.publicUrl;
     }
     if (!publicUrl) throw new Error("The image has no public URL.");
@@ -261,11 +263,11 @@ export async function setImagePublished(slotKey: string, publish: boolean): Prom
       .from(PUBLIC_BUCKET)
       .download(image.storage_path);
     if (downloadError) throw downloadError;
-    const privatePath = `${slotKey}/${crypto.randomUUID()}-${safeFileName(image.file_name ?? "photo")}`;
+    const privatePath = `${slotKey}/${generateId()}-${safeFileName(image.file_name ?? "photo")}`;
     const { error: uploadError } = await supabase.storage
       .from(DRAFT_BUCKET)
       .upload(privatePath, file, { contentType: file.type, upsert: false });
-    if (uploadError) throw uploadError;
+    if (uploadError) throw new Error(`Supabase Storage upload failed: ${uploadError.message}`);
     nextDraft = {
       slot_key: slotKey,
       storage_path: privatePath,

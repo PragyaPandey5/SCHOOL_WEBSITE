@@ -86,7 +86,7 @@ function AdmissionsPage() {
   const [turnstileToken, setTurnstileToken] = useState("");
   const [turnstileReset, setTurnstileReset] = useState(0);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const schoolPhone = "+91 85340 17334";
+  const schoolPhone = "+91 85340 17345";
   const admissionsProcess = useWebsiteContent(
     "admissions_process",
     `Holy Faith School welcomes enquiries for Nursery to Class VIII for the ${session} session. Fill in the form below and the school office will follow up.`,
