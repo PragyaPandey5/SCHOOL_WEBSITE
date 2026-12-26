@@ -90,7 +90,7 @@ function FacultyPage() {
               const photoUrl = member.photo_path
                 ? supabase.storage.from("school-media").getPublicUrl(member.photo_path).data
                     .publicUrl
-                : "/images/faculty-placeholder.svg";
+                : "/images/school-photo-04.webp";
               return (
                 <article
                   key={member.id}
@@ -103,7 +103,7 @@ function FacultyPage() {
                     height={1000}
                     loading="lazy"
                     onError={(event) => {
-                      event.currentTarget.src = "/images/faculty-placeholder.svg";
+                      event.currentTarget.src = "/images/school-photo-04.webp";
                     }}
                     className="aspect-[4/3] w-full object-cover"
                   />

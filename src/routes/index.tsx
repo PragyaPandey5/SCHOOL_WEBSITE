@@ -96,7 +96,7 @@ function HomePage() {
             email: "schoolholyfaith686@gmail.com",
             url: absoluteSiteUrl("/"),
             logo: absoluteSiteUrl("/images/logo.jpeg"),
-            image: absoluteSiteUrl("/images/og-image-placeholder.svg"),
+            image: absoluteSiteUrl("/images/logo.jpeg"),
             openingHoursSpecification: {
               "@type": "OpeningHoursSpecification",
               dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
