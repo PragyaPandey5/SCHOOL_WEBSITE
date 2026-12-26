@@ -6,7 +6,7 @@ import { useSiteImage, useWebsiteContent } from "@/lib/publicSiteContent";
 import { ManagedPhoto } from "@/components/ManagedPhoto";
 import { createSeoHead } from "@/lib/seo";
 
-export const MANAGER_NAME = "Jyotti Pandey";
+export const MANAGER_NAME = "Jyoti Pandey";
 
 export const Route = createFileRoute("/about")({
   head: () =>
@@ -33,7 +33,7 @@ function AboutPage() {
     "To provide an education that strengthens academic ability, builds strong moral character, and nurtures curiosity, creativity and confidence.",
   );
   const storyWithManagerName = schoolHistory.replace(
-    /Mrs\.\s+(?:Jyoti|Jyotti)\s+Pandey/gi,
+    /Mrs\.\s+Jyoti\s+Pandey/gi,
     `Mrs. ${MANAGER_NAME}`,
   );
   return (
