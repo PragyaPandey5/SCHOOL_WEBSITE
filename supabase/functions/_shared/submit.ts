@@ -52,6 +52,7 @@ export async function insertSubmission(
 export async function sendSchoolNotification(subject: string, text: string): Promise<boolean> {
   const apiKey = requiredEnv("RESEND_API_KEY");
   const from = requiredEnv("RESEND_FROM_EMAIL");
+  const to = Deno.env.get("NOTIFY_EMAIL")?.trim() || "schoolholyfaith686@gmail.com";
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -60,7 +61,7 @@ export async function sendSchoolNotification(subject: string, text: string): Pro
     },
     body: JSON.stringify({
       from,
-      to: ["schoolholyfaith686@gmail.com"],
+      to: [to],
       subject,
       text,
     }),
